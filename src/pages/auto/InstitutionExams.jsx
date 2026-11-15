@@ -135,7 +135,7 @@ const InstitutionExams = () => {
             setBatches(bData.batches || []);
           }
         }
-      } catch (bErr) {}
+      } catch (bErr) { }
 
       // 3. Fetch Question Counts
       try {
@@ -146,7 +146,7 @@ const InstitutionExams = () => {
             setQuestionCounts(qData.counts || {});
           }
         }
-      } catch (qErr) {}
+      } catch (qErr) { }
     } catch (err) {
       if (isMountedRef.current && !silent) {
         setFeedback({ variant: 'error', message: 'Failed to load exams and batch data' });
@@ -262,7 +262,7 @@ const InstitutionExams = () => {
           setInstProfile(data);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const handleCreateExam = async (e) => {
@@ -364,7 +364,7 @@ const InstitutionExams = () => {
         credentials: 'include',
         body: JSON.stringify({ is_published: !currentStatus }),
       });
-    } catch {}
+    } catch { }
   };
 
   const handleDeleteExam = (exam) => {
@@ -415,9 +415,9 @@ const InstitutionExams = () => {
 
   const filteredExams = exams.filter(ex => {
     if (!ex) return false;
-    const matchSubj = filterSubject === 'all' || !filterSubject || 
+    const matchSubj = filterSubject === 'all' || !filterSubject ||
       (ex.subject && ex.subject.toLowerCase() === filterSubject.toLowerCase());
-    const matchBatch = filterBatch === 'all' || !filterBatch || 
+    const matchBatch = filterBatch === 'all' || !filterBatch ||
       String(ex.batch_id || '') === String(filterBatch);
     return matchSubj && matchBatch;
   });
@@ -579,7 +579,7 @@ const InstitutionExams = () => {
                   style={{ minWidth: '180px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '16px', height: '16px' }}><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
-                  {creating ? 'Generating 4 Sets...' : 'Create & Schedule Exam'}
+                  {creating ? 'Generating ...' : 'Create & Schedule Exam'}
                 </button>
               </div>
             </form>

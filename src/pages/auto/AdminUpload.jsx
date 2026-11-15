@@ -20,7 +20,7 @@ const AdminUpload = () => {
   const [subject, setSubject] = useState("");
   const [docType, setDocType] = useState("question_paper");
   const [browseError, setBrowseError] = useState("");
-  
+
   const handleDropZoneClick = (e) => {
     if (e.target.closest('#adminBrowseBtn') || e.target.closest('label') || e.target.tagName === 'INPUT') {
       return;
@@ -152,7 +152,8 @@ const AdminUpload = () => {
 
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: `
+      <style dangerouslySetInnerHTML={{
+        __html: `
         .admin-upload-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-upload-wrap h2,.admin-upload-wrap h3 { color:#0f172a !important; }
         .admin-upload-wrap .section-sub { color:#475569 !important; }
@@ -187,11 +188,11 @@ const AdminUpload = () => {
           title="Content Upload"
           description="Upload learning materials and question papers for the platform question bank."
         />
-        
+
         <div className="section-card" id="uploadCard">
           <div className="section-card-header">
             <div className="section-icon blue">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
             </div>
             <div>
               <h2><span className="step-num">01</span> Upload Materials &amp; Question Papers</h2>
@@ -199,11 +200,11 @@ const AdminUpload = () => {
             </div>
           </div>
           <div className="section-body">
-            
-            <div style={{"marginBottom":"16px"}}>
-              <label htmlFor="subjectSelect" style={{"display":"block","marginBottom":"6px","fontSize":"0.85rem","color":"var(--muted2)"}}>Subject <span style={{"color":"var(--red)"}}>*</span></label>
+
+            <div style={{ "marginBottom": "16px" }}>
+              <label htmlFor="subjectSelect" style={{ "display": "block", "marginBottom": "6px", "fontSize": "0.85rem", "color": "var(--muted2)" }}>Subject <span style={{ "color": "var(--red)" }}>*</span></label>
               <select id="subjectSelect" className="text-input" required value={subject} onChange={(e) => setSubject(e.target.value)}>
-                <option value="" disabled>Select a subjectâ€¦</option>
+                <option value="" disabled>Select a subject</option>
                 <option value="Biology">Biology</option>
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
@@ -211,8 +212,8 @@ const AdminUpload = () => {
               </select>
             </div>
 
-            <div style={{"marginBottom":"16px"}}>
-              <label htmlFor="fileTypeSelect" style={{"display":"block","marginBottom":"6px","fontSize":"0.85rem","color":"var(--muted2)"}}>Document Type <span style={{"color":"var(--red)"}}>*</span></label>
+            <div style={{ "marginBottom": "16px" }}>
+              <label htmlFor="fileTypeSelect" style={{ "display": "block", "marginBottom": "6px", "fontSize": "0.85rem", "color": "var(--muted2)" }}>Document Type <span style={{ "color": "var(--red)" }}>*</span></label>
               <select id="fileTypeSelect" className="text-input" required value={docType} onChange={(e) => setDocType(e.target.value)}>
                 <option value="question_paper">Question Paper (PYQ)</option>
                 <option value="textbook">Textbook (NCERT / State Board)</option>
@@ -222,7 +223,7 @@ const AdminUpload = () => {
             <div className="drop-zone" id="dropZone" onClick={handleDropZoneClick} style={{ cursor: 'pointer' }}>
               <div className="drop-zone-content">
                 <div className="drop-icon">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="12" y1="18" x2="12" y2="12" /><line x1="9" y1="15" x2="15" y2="15" /></svg>
                 </div>
                 <p className="drop-title">Drop your {docType === 'textbook' ? 'textbooks' : 'papers'} here</p>
                 <p className="drop-sub">PDF, DOC, DOCX, TXT format supported</p>
@@ -241,7 +242,7 @@ const AdminUpload = () => {
                     userSelect: 'none'
                   }}
                 >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ pointerEvents: 'none' }}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ pointerEvents: 'none' }}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                   Browse Files
                 </label>
                 <input
@@ -266,7 +267,7 @@ const AdminUpload = () => {
                 />
               </div>
             </div>
-            
+
             {browseError && (
               <p style={{ color: 'var(--red)', marginTop: '8px', fontSize: '0.9rem', textAlign: 'center', fontWeight: 'bold' }}>
                 {browseError}
@@ -305,7 +306,7 @@ const AdminUpload = () => {
               </div>
               {files.length >= 1 && uploadStatus === 'idle' && (
                 <button className="btn-primary" onClick={() => handleUpload(false)}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" y1="3" x2="12" y2="15" /></svg>
                   Upload &amp; Extract
                 </button>
               )}
@@ -319,7 +320,7 @@ const AdminUpload = () => {
           <div className="section-card" id="extractPreviewCard">
             <div className="section-card-header">
               <div className="section-icon purple">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 1"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 11l3 3L22 1" /><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" /></svg>
               </div>
               <div>
                 <h2><span className="step-num">02</span> Extracted Question Preview</h2>
@@ -358,7 +359,7 @@ const AdminUpload = () => {
           <div className="section-card generate-card" id="generateCard">
             <div className="section-card-header">
               <div className="section-icon green">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
               </div>
               <div>
                 <h2><span className="step-num">02</span> Generate 4 Paper Sets for {subject}</h2>
@@ -374,7 +375,7 @@ const AdminUpload = () => {
               </div>
               {generateStatus === 'idle' && (
                 <button className="btn-generate" onClick={handleGenerate} style={{ display: 'block', margin: '20px auto' }}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
                   Generate 4 Sets for {subject}
                 </button>
               )}
@@ -405,7 +406,7 @@ const AdminUpload = () => {
             }}>
               <div>
                 <span style={{ fontWeight: 700, color: '#059669', fontSize: '0.98rem' }}>
-                   {storedCount || generatedSets[0]?.length || 60} fresh {subject} questions stored in Question Bank!
+                  {storedCount || generatedSets[0]?.length || 60} fresh {subject} questions stored in Question Bank!
                 </span>
                 <p style={{ margin: '4px 0 0 0', fontSize: '0.86rem', color: 'var(--muted)', lineHeight: 1.4 }}>
                   The questions are now saved in your Question Bank. 4 paper sets ({generatedSets[0]?.length || 60} Qs each) are generated below. To create an exam using these questions, go to the <strong>Exams</strong> tab.
@@ -446,7 +447,7 @@ const AdminUpload = () => {
                   Time: 80 Mins | Max Marks: {activeQuestions.length || 60}
                 </span>
               </div>
-              
+
               <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {activeQuestions.length === 0 && (
                   <div style={{ padding: '30px 20px', textAlign: 'center', color: 'var(--muted)' }}>
@@ -460,7 +461,7 @@ const AdminUpload = () => {
                     <div key={i} style={{ padding: '16px 20px', background: 'var(--card-bg)', borderRadius: '8px', border: '1px solid var(--border)', boxShadow: '0 1px 3px rgba(0,0,0,0.03)' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '10px' }}>
                         <p style={{ margin: 0, fontSize: '0.98rem', color: 'var(--text)', fontWeight: 600, lineHeight: 1.5 }}>
-                          <span style={{ color: 'var(--blue)', marginRight: '8px' }}>Q{i + 1}.</span> 
+                          <span style={{ color: 'var(--blue)', marginRight: '8px' }}>Q{i + 1}.</span>
                           {item.q}
                         </p>
                         {item.topic && (
@@ -472,13 +473,13 @@ const AdminUpload = () => {
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '12px' }}>
                         {opts.map((opt, optIdx) => (
-                          <div key={optIdx} style={{ 
-                            padding: '10px 14px', 
-                            background: optIdx === item.ans ? 'rgba(16, 185, 129, 0.08)' : 'rgba(0,0,0,0.02)', 
-                            border: optIdx === item.ans ? '1px solid #10b981' : '1px solid var(--border)', 
-                            borderRadius: '6px', 
-                            fontSize: '0.88rem', 
-                            color: 'var(--text)' 
+                          <div key={optIdx} style={{
+                            padding: '10px 14px',
+                            background: optIdx === item.ans ? 'rgba(16, 185, 129, 0.08)' : 'rgba(0,0,0,0.02)',
+                            border: optIdx === item.ans ? '1px solid #10b981' : '1px solid var(--border)',
+                            borderRadius: '6px',
+                            fontSize: '0.88rem',
+                            color: 'var(--text)'
                           }}>
                             <strong style={{ color: optIdx === item.ans ? '#10b981' : 'var(--muted)', marginRight: '6px' }}>
                               ({optLabels[optIdx]})

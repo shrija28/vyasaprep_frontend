@@ -212,7 +212,7 @@ const InstitutionStudents = () => {
               }}
               style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '16px', height: '16px' }}><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '16px', height: '16px' }}><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="8.5" cy="7" r="4" /><line x1="20" y1="8" x2="20" y2="14" /><line x1="23" y1="11" x2="17" y2="11" /></svg>
               Invite Student
             </button>
           </div>
@@ -235,7 +235,7 @@ const InstitutionStudents = () => {
           <div className="section-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div className="section-icon" style={{ background: 'rgba(16, 185, 129, 0.2)' }}>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 00-3-3.87" /><path d="M16 3.13a4 4 0 010 7.75" /></svg>
               </div>
               <div>
                 <h2>Enrolled Students ({students.length})</h2>
@@ -268,7 +268,7 @@ const InstitutionStudents = () => {
                     <tr>
                       <th>Student Name</th>
                       <th>Email</th>
-                      <th>Batch / Group</th>
+
                       <th>Linked Date</th>
                       <th style={{ textAlign: 'right' }}>Actions</th>
                     </tr>
@@ -443,7 +443,7 @@ const InstitutionStudents = () => {
             ) : (
               <div>
                 <div style={{ background: 'rgba(16, 185, 129, 0.1)', border: '1px solid var(--green)', borderRadius: '8px', padding: '12px', marginBottom: '16px', color: 'var(--green-l)', fontSize: '0.85rem' }}>
-                   Invitation created! Valid for 7 days.
+                  Invitation created! Valid for 7 days.
                 </div>
 
                 <div style={{ marginBottom: '16px' }}>
