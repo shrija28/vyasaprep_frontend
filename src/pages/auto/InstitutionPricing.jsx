@@ -13,7 +13,7 @@ const InstitutionPricing = () => {
     .ph { text-align:center;padding:52px 20px 32px; }
     .ph h1 { font-size:2.4rem;font-weight:900;margin:0 0 10px;line-height:1.15; }
     .ph p  { color:var(--muted);font-size:1rem;margin:0; }
-    .ph .grad { background:linear-gradient(90deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
+    .ph .grad { background:linear-gradient(90deg,#C4511A,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent; }
 
     /* ── Grid ── */
     .pg { display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:1200px;margin:0 auto 60px;padding:0 24px; }
@@ -23,9 +23,9 @@ const InstitutionPricing = () => {
     /* ── Card ── */
     .pc { background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:32px 24px;display:flex;flex-direction:column;gap:0;position:relative;transition:transform .15s,box-shadow .15s,border-color .18s; }
     .pc:hover { transform:translateY(-4px);box-shadow:0 16px 40px rgba(0,0,0,.32); }
-    .pc.featured { border-color:var(--purple-l,#a78bfa);box-shadow:0 0 0 1px var(--purple-l,#a78bfa),0 8px 28px rgba(124,58,237,.18); }
+    .pc.featured { border-color:var(--purple-l,#C4511A);box-shadow:0 0 0 1px var(--purple-l,#C4511A),0 8px 28px rgba(196, 81, 26, .18); }
 
-    .pc-badge { position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#a78bfa,#60a5fa);color:#fff;font-size:.72rem;font-weight:800;padding:4px 16px;border-radius:20px;white-space:nowrap;letter-spacing:.02em; }
+    .pc-badge { position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#C4511A,#60a5fa);color:#fff;font-size:.72rem;font-weight:800;padding:4px 16px;border-radius:20px;white-space:nowrap;letter-spacing:.02em; }
     .pc-premium-badge { background:linear-gradient(90deg,#fbbf24,#f59e0b); }
 
     .pc-name { font-size:1.15rem;font-weight:800;margin-bottom:4px;color:var(--text); }
@@ -46,11 +46,11 @@ const InstitutionPricing = () => {
 
     .pc-cta { width:100%;padding:13px;border-radius:10px;font-size:.92rem;font-weight:700;cursor:pointer;border:none;transition:opacity .15s,transform .12s,background .15s;margin-top:auto; }
     .pc-cta:hover:not(:disabled) { opacity:.88;transform:translateY(-1px); }
-    .pc-cta.primary { background:linear-gradient(135deg,#a78bfa,#6366f1);color:#fff;box-shadow:0 4px 16px rgba(124,58,237,.3); }
+    .pc-cta.primary { background:linear-gradient(135deg,#C4511A,#A83F0F);color:#fff;box-shadow:0 4px 16px rgba(196, 81, 26, .3); }
     .pc-cta.secondary { background:transparent;border:1px solid var(--border);color:var(--text);transition:all .15s; }
     .pc-cta.secondary:hover { background:var(--s2);border-color:var(--purple-l); }
     .pc-cta.contact { background:transparent;border:2px solid var(--purple-l);color:var(--purple-l);font-weight:700; }
-    .pc-cta.contact:hover { background:rgba(167,139,250,.1); }
+    .pc-cta.contact:hover { background:rgba(196, 81, 26, .1); }
     .pc-cta.current { background:rgba(5,150,105,.15);border:1px solid rgba(5,150,105,.35);color:var(--green-l);cursor:default; }
     .pc-cta:disabled { cursor:not-allowed;opacity:.6; }
 
@@ -59,7 +59,7 @@ const InstitutionPricing = () => {
     .pmd { background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:36px;max-width:460px;width:90%;position:relative; }
     .pmd h3 { font-size:1.25rem;font-weight:800;margin:0 0 4px; }
     .pmd .pmo-sub { color:var(--muted);font-size:.85rem;margin-bottom:16px; }
-    .pmo-amt { font-size:2.6rem;font-weight:900;color:var(--purple-l,#a78bfa);margin-bottom:20px; }
+    .pmo-amt { font-size:2.6rem;font-weight:900;color:var(--purple-l,#C4511A);margin-bottom:20px; }
     .pmo-methods { display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px; }
     .pm-badge { padding:5px 13px;border-radius:20px;font-size:.75rem;font-weight:600;background:var(--s2);border:1px solid var(--border);color:var(--muted2); }
     .pmo-status { display:none;padding:12px 16px;border-radius:10px;font-size:.87rem;margin-bottom:14px; }

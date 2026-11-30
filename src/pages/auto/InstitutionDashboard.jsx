@@ -118,7 +118,7 @@ const InstitutionDashboard = () => {
           <Link to="/institution/students" style={{ textDecoration: 'none' }}>
             <div className="kpi-tile" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 600 }}>TOTAL STUDENTS</span>
+                <span style={{ fontSize: '0.85rem', color: '#52525B', fontWeight: 600 }}>TOTAL STUDENTS</span>
                 <StudentsIcon size={20} style={{ color: 'var(--color-primary)' }} />
               </div>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--color-navy)' }}>
@@ -131,7 +131,7 @@ const InstitutionDashboard = () => {
           <Link to="/institution/exams" style={{ textDecoration: 'none' }}>
             <div className="kpi-tile" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 600 }}>WEEKLY EXAMS</span>
+                <span style={{ fontSize: '0.85rem', color: '#52525B', fontWeight: 600 }}>WEEKLY EXAMS</span>
                 <ExamIcon size={20} style={{ color: 'var(--color-primary)' }} />
               </div>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--color-navy)' }}>
@@ -144,7 +144,7 @@ const InstitutionDashboard = () => {
           <Link to="/institution/analytics" style={{ textDecoration: 'none' }}>
             <div className="kpi-tile" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 600 }}>TEST SUBMISSIONS</span>
+                <span style={{ fontSize: '0.85rem', color: '#52525B', fontWeight: 600 }}>TEST SUBMISSIONS</span>
                 <ChartIcon size={20} style={{ color: 'var(--color-primary)' }} />
               </div>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--color-navy)' }}>
@@ -159,7 +159,7 @@ const InstitutionDashboard = () => {
           <Link to="/institution/analytics" style={{ textDecoration: 'none' }}>
             <div className="kpi-tile" style={{ background: 'var(--color-surface)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '20px', transition: 'transform 0.2s', cursor: 'pointer' }}>
               <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <span style={{ fontSize: '0.85rem', color: '#64748B', fontWeight: 600 }}>CLASS AVERAGE</span>
+                <span style={{ fontSize: '0.85rem', color: '#52525B', fontWeight: 600 }}>CLASS AVERAGE</span>
                 <TrophyIcon size={20} style={{ color: 'var(--color-success)' }} />
               </div>
               <div style={{ fontSize: '2.2rem', fontWeight: 700, color: 'var(--color-success)' }}>
@@ -177,7 +177,7 @@ const InstitutionDashboard = () => {
           <div className="section-card-header">
             <div>
               <h2 style={{ fontSize: '1.25rem', color: 'var(--color-navy)', fontWeight: 700 }}>Teacher-Led Next Steps: What You Can Do</h2>
-              <p className="section-sub" style={{ color: '#64748B', fontSize: '0.9rem', marginTop: '6px' }}>Follow these 3 simple steps to start testing and grading your students</p>
+              <p className="section-sub" style={{ color: '#52525B', fontSize: '0.9rem', marginTop: '6px' }}>Follow these 3 simple steps to start testing and grading your students</p>
             </div>
           </div>
 
@@ -186,7 +186,7 @@ const InstitutionDashboard = () => {
               <div>
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><StudentsIcon size={28} /></div>
                 <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>1. Create Batches & Invite Students</h3>
-                <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
                   Create class sections (e.g. <em>PUC-II Section A</em>) and generate a single invitation link to share with your students.
                 </p>
               </div>
@@ -199,7 +199,7 @@ const InstitutionDashboard = () => {
               <div>
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><ExamIcon size={28} /></div>
                 <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>2. Build & Assign Weekly Tests</h3>
-                <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
                   Pick a subject (Mathematics, Biology, Physics, Chemistry), choose questions count, set a 60-min timer, and assign to your batch.
                 </p>
               </div>
@@ -212,7 +212,7 @@ const InstitutionDashboard = () => {
               <div>
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><ChartIcon size={28} /></div>
                 <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>3. View Batch Rank Lists</h3>
-                <p style={{ fontSize: '0.85rem', color: '#64748B', margin: 0, lineHeight: 1.5 }}>
+                <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
                   Instantly track student submissions, view leaderboard rankings by score, and analyze class average performance.
                 </p>
               </div>

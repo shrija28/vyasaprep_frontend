@@ -3,10 +3,10 @@
    ─────────────────────────────────────────────────────────────────────────────
    Provides the visual identity for the Institution Portal — a separate
    interface for institution_admin role users, distinct from the student
-   dashboard (blue accent) and platform admin interface (default theme).
+   dashboard and platform admin interface.
 
    Visual theme:
-  - Accent color: #E65F00 (warm orange)
+  - Accent color: #C4511A (warm orange)
    - "Institution Portal" badge in the nav brand
    - Consistent layout with the rest of VyasaPrep
 
@@ -43,19 +43,20 @@
 :root {
   /* Institution-specific palette: Uses GLOBAL primary color (orange) with adjusted shades for institutional branding */
   --inst-accent: var(--color-primary);
-  --inst-accent-light: #F87B4A;
+  --inst-accent-light: var(--color-primary);
   --inst-accent-dark: var(--color-primary-hover);
-  --inst-accent-glow: rgba(230, 95, 0, 0.4);
-  --inst-accent-soft: rgba(230, 95, 0, 0.12);
-  --inst-accent-border: rgba(230, 95, 0, 0.28);
+  --inst-accent-glow: rgba(196, 81, 26, 0.18);
+  --inst-accent-soft: rgba(196, 81, 26, 0.1);
+  --inst-accent-border: rgba(196, 81, 26, 0.24);
 }
 
 .institution-layout {
+  display: block;
   position: relative;
   width: 100%;
   min-width: 0;
   min-height: 100svh;
-  background: var(--color-surface);
+  background: var(--color-background);
 }
 
 .institution-layout .main-content.institution-portal {
@@ -170,7 +171,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 0 8px rgba(230, 95, 0, 0.35);
+  box-shadow: 0 0 8px rgba(196, 81, 26, 0.35);
 }
 
 /* ── Institution Nav Links ─────────────────────────────────────────────────
@@ -182,24 +183,24 @@
   padding: 6px 14px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: #f1f5f9 !important;
+  color: var(--color-text-secondary) !important;
   transition: all 0.2s ease;
 }
 
 .institution-nav .nav-pill svg,
 .institution-pill svg {
-  color: #cbd5e1 !important;
+  color: var(--color-text-secondary) !important;
 }
 
 .institution-nav .nav-pill:hover,
 .institution-pill:hover {
-  color: #ffffff !important;
-  background: rgba(255, 255, 255, 0.16) !important;
+  color: var(--color-primary) !important;
+  background: var(--color-soft-orange) !important;
 }
 
 .institution-nav .nav-pill:hover svg,
 .institution-pill:hover svg {
-  color: #ffffff !important;
+  color: var(--color-primary) !important;
 }
 
 .institution-nav .nav-pill.active,
@@ -207,7 +208,7 @@
   color: #ffffff !important;
   background: var(--color-primary) !important;
   border: 1px solid var(--color-primary-hover) !important;
-  box-shadow: 0 2px 10px rgba(230, 95, 0, 0.18);
+  box-shadow: 0 2px 8px rgba(196, 81, 26, 0.18);
   font-weight: 800;
 }
 
@@ -650,6 +651,64 @@
   width: 100%;
   min-width: 640px;                     /* force scroll below 640px */
   border-collapse: collapse;
+}
+
+.institution-pending-invitations .section-card-header {
+  align-items: flex-start;
+  padding: 20px clamp(16px, 3vw, 24px);
+}
+
+.institution-pending-invitations .responsive-table-wrapper > table {
+  min-width: 640px;
+}
+
+.institution-pending-invitations th,
+.institution-pending-invitations td {
+  padding: 14px 18px;
+  vertical-align: middle;
+}
+
+.institution-pending-invitations th:last-child,
+.institution-pending-invitations td:last-child {
+  width: 168px;
+  text-align: right;
+}
+
+.institution-pending-invitations .btn-copy {
+  min-width: 116px;
+  justify-content: center;
+}
+
+.institution-pending-invitations .btn-copy.is-copied {
+  background: rgba(5, 150, 105, 0.12);
+  border-color: rgba(5, 150, 105, 0.36);
+  color: #047857;
+}
+
+.institution-pending-invitations .btn-copy:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.institution-copy-error {
+  display: block;
+  max-width: 180px;
+  margin: 6px 0 0 auto;
+  color: var(--color-error);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  text-align: right;
+}
+
+@media (max-width: 640px) {
+  .institution-pending-invitations .section-card-header {
+    padding: 16px;
+  }
+
+  .institution-pending-invitations th,
+  .institution-pending-invitations td {
+    padding: 12px 14px;
+  }
 }
 
 /* Keep narrow syllabus columns inside the viewport on phones. */
@@ -1266,37 +1325,37 @@
 
 .institution-exams-page .institution-exams-table {
   min-width: 1080px;
-  color: #1E293B;
+  color: #15151D;
 }
 
 .institution-exams-page .institution-exams-table th {
   color: #5B6470;
-  border-bottom-color: #E2DDD4;
+  border-bottom-color: #E5E4DE;
   cursor: default;
 }
 
 .institution-exams-page .institution-exams-table th:hover {
-  color: #1E293B;
+  color: #15151D;
 }
 
 .institution-exams-page .institution-exams-table td {
-  border-bottom-color: rgba(26, 54, 93, 0.10);
+  border-bottom-color: rgba(21, 21, 29, 0.10);
   vertical-align: middle;
 }
 
 .institution-exams-page .institution-exams-table tr:hover td {
-  background: #FFF8F0;
+  background: #F9ECE5;
 }
 
 .institution-exams-name {
-  color: #1E293B;
+  color: #15151D;
   font-weight: 700;
 }
 
 .institution-exams-created {
   display: inline-block;
   margin-top: 3px;
-  color: #64748B;
+  color: #52525B;
   font-size: 0.78rem;
 }
 
@@ -1306,18 +1365,18 @@
   border: 1px solid #D8E3EE;
   border-radius: 5px;
   background: #EDF4FA;
-  color: #1A365D;
+  color: #15151D;
   font-size: 0.8rem;
   font-weight: 600;
 }
 
 .institution-exams-meta {
-  color: #334155;
+  color: #52525B;
   font-size: 0.85rem;
 }
 
 .institution-exams-meta strong {
-  color: #1E293B;
+  color: #15151D;
 }
 
 .institution-exams-status {
@@ -1356,7 +1415,7 @@
 
 .institution-exams-status:focus-visible,
 .institution-exam-action:focus-visible {
-  outline: 2px solid #1A365D;
+  outline: 2px solid #15151D;
   outline-offset: 2px;
 }
 
@@ -1381,7 +1440,7 @@
   padding: 6px 10px;
   border: 1px solid;
   border-radius: 6px;
-  background: #FCFBF8;
+  background: #FFFFFF;
   font: inherit;
   font-size: 0.78rem;
   font-weight: 700;
@@ -1402,22 +1461,22 @@
 }
 
 .institution-exam-action-view {
-  border-color: #C65A0A;
-  color: #A84300;
+  border-color: var(--color-primary);
+  color: var(--color-primary-hover);
 }
 
 .institution-exam-action-view:hover:not(:disabled) {
-  border-color: #A84300;
-  background: #FFF0E3;
+  border-color: var(--color-primary-hover);
+  background: var(--color-soft-orange);
 }
 
 .institution-exam-action-results {
   border-color: #8295AB;
-  color: #1A365D;
+  color: #15151D;
 }
 
 .institution-exam-action-results:hover {
-  border-color: #1A365D;
+  border-color: #15151D;
   background: #EDF2F7;
 }
 
@@ -1435,12 +1494,12 @@
 
 .institution-exams-empty {
   padding: 50px 20px;
-  color: #475569;
+  color: #52525B;
   text-align: center;
 }
 
 .institution-exams-empty h3 {
-  color: #1A365D;
+  color: #15151D;
 }
 
 .institution-exams-empty p {
@@ -1451,7 +1510,7 @@
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  color: #334155;
+  color: #52525B;
   line-height: 1.6;
 }
 
@@ -1474,13 +1533,13 @@
 }
 
 .institution-delete-confirmation strong {
-  color: #1E293B;
+  color: #15151D;
   overflow-wrap: anywhere;
 }
 
 .institution-delete-confirmation .institution-delete-confirmation-note {
   margin-top: 8px;
-  color: #64748B;
+  color: #52525B;
   font-size: 0.88rem;
 }
 
@@ -1579,14 +1638,14 @@
   padding: 24px clamp(20px, 3vw, 48px) 80px !important;
 }
 .institution-layout .institution-upload-wrap .drop-zone {
-  border-color: rgba(230, 95, 0, 0.3) !important;
+  border-color: rgba(196, 81, 26, 0.3) !important;
 }
 .institution-layout .institution-upload-wrap .drop-zone.drag-over {
   border-color: var(--color-primary) !important;
-  background: rgba(230, 95, 0, 0.06) !important;
+  background: rgba(196, 81, 26, 0.06) !important;
 }
 .institution-layout .institution-upload-wrap .drop-icon {
-  background: rgba(230, 95, 0, 0.1) !important;
+  background: rgba(196, 81, 26, 0.1) !important;
 }
 @media (max-width: 1360px) {
   .institution-navbar { height: auto; }
@@ -1609,18 +1668,18 @@
 }
 
 .student-performance-page {
-  --performance-heading: #1A365D;
-  --performance-text: #1E293B;
-  --performance-secondary: #475569;
-  --performance-muted: #64748B;
-  --performance-orange: #E65F00;
-  --performance-surface: #FCFBF8;
+  --performance-heading: var(--color-text-primary);
+  --performance-text: var(--color-text-primary);
+  --performance-secondary: var(--color-text-secondary);
+  --performance-muted: var(--color-text-secondary);
+  --performance-orange: var(--color-primary);
+  --performance-surface: var(--color-surface);
   color: var(--performance-text);
 }
 .student-performance-page .section-card,
 .student-performance-page .kpi-tile {
   background: var(--performance-surface);
-  border-color: rgba(26, 54, 93, 0.14);
+  border-color: rgba(21, 21, 29, 0.14);
 }
 .student-performance-page .section-card-header h2,
 .student-performance-page .results-header h3 {
@@ -1649,9 +1708,9 @@
 }
 .student-performance-page .performance-recommendation {
   padding: 14px 16px;
-  border: 1px solid rgba(26, 54, 93, 0.16);
+  border: 1px solid rgba(21, 21, 29, 0.16);
   border-radius: var(--rs);
-  background: #F7F5F1;
+  background: #F5F4EF;
   color: var(--performance-text);
   line-height: 1.6;
 }
@@ -1674,34 +1733,34 @@
 }
 .student-performance-page .text-input {
   color: var(--performance-text);
-  border-color: rgba(26, 54, 93, 0.24);
+  border-color: rgba(21, 21, 29, 0.24);
 }
 .student-performance-page .text-input::placeholder {
   color: var(--performance-muted);
   opacity: 1;
 }
 .student-performance-page .btn-primary {
-  background: #B84C00;
-  border-color: #B84C00;
+  background: var(--color-primary);
+  border-color: var(--color-primary);
   color: #fff;
 }
 .student-performance-page .btn-primary:hover {
-  background: #963E00;
-  border-color: #963E00;
+  background: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
 }
 .student-performance-page .performance-rank-estimate {
   padding: 5px 10px;
-  border: 1px solid rgba(230, 95, 0, 0.3);
+  border: 1px solid rgba(196, 81, 26, 0.3);
   border-radius: 6px;
-  background: rgba(230, 95, 0, 0.08);
-  color: #8A3900;
+  background: rgba(196, 81, 26, 0.08);
+  color: var(--color-primary-hover);
   font-size: 0.82rem;
   font-weight: 700;
 }
 .student-performance-page .performance-tab {
   min-height: 36px;
   padding: 6px 14px;
-  border: 1px solid rgba(26, 54, 93, 0.24);
+  border: 1px solid rgba(21, 21, 29, 0.24);
   border-radius: 6px;
   background: transparent;
   color: var(--performance-heading);
@@ -1710,15 +1769,15 @@
   font-weight: 700;
 }
 .student-performance-page .performance-tab:hover {
-  background: rgba(26, 54, 93, 0.06);
+  background: rgba(21, 21, 29, 0.06);
 }
 .student-performance-page .performance-tab.active {
-  border-color: var(--performance-heading);
-  background: var(--performance-heading);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
   color: #fff;
 }
 .student-performance-page .performance-tab:focus-visible {
-  outline: 3px solid rgba(230, 95, 0, 0.45);
+  outline: 3px solid rgba(196, 81, 26, 0.35);
   outline-offset: 2px;
 }
 .student-performance-page .results-table {
@@ -1733,11 +1792,11 @@
   color: var(--performance-secondary);
 }
 .student-performance-page .results-table td {
-  border-color: rgba(26, 54, 93, 0.1);
+  border-color: rgba(21, 21, 29, 0.1);
   color: var(--performance-text);
 }
 .student-performance-page .results-table tr:hover td {
-  background: #F7F5F1;
+  background: #F5F4EF;
 }
 .student-performance-page .performance-score {
   color: var(--performance-heading);
@@ -1753,14 +1812,14 @@
   font-weight: 700;
 }
 .student-performance-page .performance-record {
-  color: #334155;
+  color: #52525B;
   font-weight: 600;
 }
 .student-performance-page .performance-message,
 .student-performance-page .performance-empty-state {
   margin-bottom: 20px;
   padding: 24px;
-  border: 1px solid rgba(26, 54, 93, 0.16);
+  border: 1px solid rgba(21, 21, 29, 0.16);
   border-radius: 8px;
   background: var(--performance-surface);
   color: var(--performance-text);

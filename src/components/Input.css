@@ -30,27 +30,29 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  height: 48px;
+  min-height: 48px;
   padding: var(--spacing-md) var(--spacing-lg);
   padding-left: var(--spacing-lg);
   padding-right: var(--spacing-lg);
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-family: var(--font-body);
   font-size: var(--font-size-body);
   color: var(--color-text-primary);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .input-field::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
-.input-field:focus {
+.input-field:focus-visible {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(230, 95, 0, 0.1);
-  background: white;
+  box-shadow: 0 0 0 3px rgba(196, 81, 26, 0.16);
+  background: var(--color-surface-raised);
 }
 
 .input-field:disabled {
@@ -66,12 +68,12 @@
 
 /* ── Error State ───────────────────────────────────────────────────────── */
 
-.input-error .input-field {
+.input-field.input-error {
   border-color: var(--color-error);
   background: rgba(220, 38, 38, 0.02);
 }
 
-.input-error .input-field:focus {
+.input-field.input-error:focus-visible {
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
 
@@ -95,7 +97,7 @@
 
 .input-helper-text {
   font-size: var(--font-size-small);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   margin-top: var(--spacing-xs);
   line-height: 1.5;
   overflow-wrap: anywhere;

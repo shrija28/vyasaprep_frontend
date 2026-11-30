@@ -265,7 +265,7 @@ const StudentInstitutionPerformance = () => {
                 </button>
               </div>
               {suggestionsResult && (
-                <div style={{ marginTop: '12px', padding: '12px', background: 'rgba(124,58,237,0.12)', border: '1px solid rgba(124,58,237,0.3)', borderRadius: '8px', fontSize: '0.85rem', color: 'var(--text)' }}>
+                <div style={{ marginTop: '12px', padding: '12px', background: 'rgba(196, 81, 26, 0.12)', border: '1px solid rgba(196, 81, 26, 0.3)', borderRadius: '8px', fontSize: '0.85rem', color: 'var(--text)' }}>
                   {suggestionsResult}
                 </div>
               )}
@@ -283,7 +283,7 @@ const StudentInstitutionPerformance = () => {
                 <p className="section-sub">Target cutoff predictions based on current score</p>
               </div>
             </div>
-            <span style={{ fontWeight: 700, fontSize: '0.8rem', padding: '4px 12px', borderRadius: '20px', background: 'rgba(124,58,237,0.15)', color: 'var(--purple-l)' }}>
+            <span style={{ fontWeight: 700, fontSize: '0.8rem', padding: '4px 12px', borderRadius: '20px', background: 'rgba(196, 81, 26, 0.15)', color: 'var(--purple-l)' }}>
               Projected Rank: {history.length > 0 && avgScore > 0 ? `~${calcRankForScore(avgScore).toLocaleString()}` : '—'}
             </span>
           </div>
@@ -349,14 +349,14 @@ const StudentInstitutionPerformance = () => {
               <tbody>
                 {history.length === 0 ? (
                   <>
-                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '12px 16px', fontWeight: 600 }}>KCET Weekly Mock #1</td>
                       <td style={{ padding: '12px 16px' }}>Mathematics</td>
                       <td style={{ padding: '12px 16px', color: 'var(--green-l)', fontWeight: 700 }}>52 / 60</td>
                       <td style={{ padding: '12px 16px' }}><span style={{ padding: '2px 8px', borderRadius: '4px', background: 'rgba(5,150,105,0.15)', color: 'var(--green-l)', fontSize: '0.78rem' }}>Completed</span></td>
                       <td style={{ padding: '12px 16px' }}><Link to="/exam" className="btn-institution-outline" style={{ padding: '4px 10px', fontSize: '0.78rem' }}>Review Solutions</Link></td>
                     </tr>
-                    <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <tr style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '12px 16px', fontWeight: 600 }}>Physics Practice Test #2</td>
                       <td style={{ padding: '12px 16px' }}>Physics</td>
                       <td style={{ padding: '12px 16px', color: 'var(--green-l)', fontWeight: 700 }}>44 / 60</td>
@@ -366,7 +366,7 @@ const StudentInstitutionPerformance = () => {
                   </>
                 ) : (
                   history.map((h, i) => (
-                    <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                    <tr key={i} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '12px 16px', fontWeight: 600 }}>{h.exam_name || h.subject || 'Mock Exam'}</td>
                       <td style={{ padding: '12px 16px' }}>{h.subject || 'General'}</td>
                       <td style={{ padding: '12px 16px', color: 'var(--green-l)', fontWeight: 700 }}>{h.score} / {h.total_marks || 60}</td>

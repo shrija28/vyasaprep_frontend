@@ -44,7 +44,7 @@ const Login = () => {
         .role-tabs { display: flex; gap: 0; border: 1px solid var(--border); border-radius: var(--rs); overflow: hidden; margin-bottom: 24px; }
         .role-tab { flex: 1; padding: 9px 12px; background: transparent; border: none; color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: background 0.15s, color 0.15s; border-right: 1px solid var(--border); }
         .role-tab:last-child { border-right: none; }
-        .role-tab.active { background: rgba(124,58,237,0.15); color: var(--purple-l); }
+        .role-tab.active { background: rgba(196, 81, 26, 0.15); color: var(--purple-l); }
         .role-tab:hover:not(.active) { background: var(--s2); color: var(--text); }
       `}</style>
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import Sidebar from '../components/Sidebar';
+import BrandLogo from '../components/BrandLogo';
 import {
   DashboardIcon,
   QuestionsIcon,
@@ -47,10 +48,16 @@ const InstitutionLayout = () => {
   return (
     <div className="institution-layout">
       <div className="bg-mesh"></div>
-      <Navbar role="Institution" links={institutionLinks} />
-      <div className="main-content institution-portal">
+      <Sidebar
+        title=""
+        role="Institution"
+        logo={<BrandLogo size="institution" showRole role="Institution" />}
+        items={institutionLinks}
+        showLogout
+      />
+      <main className="main-content institution-portal">
         <Outlet />
-      </div>
+      </main>
     </div>
   );
 };

@@ -34,7 +34,7 @@
 
 .badge-success {
   background: rgba(5, 150, 105, 0.1);
-  color: var(--color-success);
+  color: var(--color-success-dark);
   border: 1px solid var(--color-success);
 }
 
@@ -46,18 +46,18 @@
 
 .badge-warning {
   background: rgba(217, 119, 6, 0.1);
-  color: var(--color-warning);
+  color: var(--color-warning-dark);
   border: 1px solid var(--color-warning);
 }
 
 .badge-info {
-  background: rgba(230, 95, 0, 0.1);
-  color: var(--color-info);
+  background: rgba(2, 132, 199, 0.1);
+  color: var(--color-info-dark);
   border: 1px solid var(--color-info);
 }
 
 .badge-primary {
-  background: rgba(230, 95, 0, 0.15);
+  background: rgba(196, 81, 26, 0.15);
   color: var(--color-primary);
   border: 1px solid var(--color-primary);
 }

@@ -34,7 +34,7 @@
   justify-content: center;
   width: 48px;
   height: 48px;
-  background: linear-gradient(135deg, rgba(230, 95, 0, 0.1), rgba(246, 196, 83, 0.1));
+  background: linear-gradient(135deg, rgba(196, 81, 26, 0.1), rgba(246, 196, 83, 0.1));
   border-radius: var(--radius-lg);
   font-size: var(--font-size-h2);
 }
@@ -51,6 +51,8 @@
   font-size: var(--font-size-small);
   color: var(--color-text-secondary);
   margin: var(--spacing-sm) 0 0 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .page-header-actions {
@@ -70,6 +72,10 @@
   .page-header-actions {
     width: 100%;
     flex-wrap: wrap;
+  }
+
+  .page-header-actions > * {
+    max-width: 100%;
   }
 
   .page-header-title {

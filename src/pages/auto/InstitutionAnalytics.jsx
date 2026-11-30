@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Select } from '../../components';
 import { ChartIcon, ExamIcon, StudentsIcon } from '../../components/icons';
 
 const InstitutionAnalytics = () => {
@@ -116,7 +117,7 @@ const InstitutionAnalytics = () => {
           </div>
           <div className="institution-page-actions" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
 
-            <select
+            <Select
               className="text-input"
               aria-label="Filter analytics by batch"
               value={selectedBatch}
@@ -125,7 +126,7 @@ const InstitutionAnalytics = () => {
             >
               <option value="all">All batches</option>
               {batches.map((batch) => <option key={batch.batch_id} value={batch.batch_id}>{batch.name}</option>)}
-            </select>
+            </Select>
 
             <button
               type="button"
@@ -178,7 +179,7 @@ const InstitutionAnalytics = () => {
               <span style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Cohort Average</span>
               <ChartIcon size={22} />
             </div>
-            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--color-primary, #E65F00)' }}>
+            <div style={{ fontSize: '2rem', fontWeight: 700, color: 'var(--color-primary, #C4511A)' }}>
               {analytics ? `${analytics.average_score}%` : '—'}
             </div>
             <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>

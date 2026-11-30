@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { Select, Skeleton } from '../../components';
 import { CrossIcon } from '../../components/icons';
 import { generateStudentId } from '../../utils/studentId';
 
@@ -21,8 +22,9 @@ const InstitutionStudents = () => {
   const [inviteBatchId, setInviteBatchId] = useState('');
   const [generatingInvite, setGeneratingInvite] = useState(false);
   const [generatedInvite, setGeneratedInvite] = useState(null);
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedCode, setCopiedCode] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState({});
+  const copyLocksRef = useRef(new Set());
+  const copyTimeoutsRef = useRef(new Map());
 
   // Filter
   const [selectedBatchFilter, setSelectedBatchFilter] = useState('all');
@@ -60,6 +62,16 @@ const InstitutionStudents = () => {
 
   useEffect(() => {
     fetchData();
+  }, []);
+
+  useEffect(() => {
+    const copyLocks = copyLocksRef.current;
+    const copyTimeouts = copyTimeoutsRef.current;
+    return () => {
+      copyTimeouts.forEach((timeout) => window.clearTimeout(timeout));
+      copyTimeouts.clear();
+      copyLocks.clear();
+    };
   }, []);
 
   const handleCreateBatch = async (e) => {
@@ -172,14 +184,42 @@ const InstitutionStudents = () => {
     }
   };
 
-  const copyToClipboard = (text, type) => {
-    navigator.clipboard.writeText(text);
-    if (type === 'link') {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
-    } else {
-      setCopiedCode(true);
-      setTimeout(() => setCopiedCode(false), 2000);
+  const copyToClipboard = async (text, feedbackKey) => {
+    if (copyLocksRef.current.has(feedbackKey)) return;
+    copyLocksRef.current.add(feedbackKey);
+
+    const previousTimeout = copyTimeoutsRef.current.get(feedbackKey);
+    if (previousTimeout) {
+      window.clearTimeout(previousTimeout);
+      copyTimeoutsRef.current.delete(feedbackKey);
+    }
+
+    setCopyFeedback((current) => ({ ...current, [feedbackKey]: 'copying' }));
+    let result = 'error';
+
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error('Clipboard access is unavailable.');
+      }
+      await navigator.clipboard.writeText(text);
+      result = 'copied';
+    } catch {
+      result = 'error';
+    } finally {
+      const operationIsActive = copyLocksRef.current.delete(feedbackKey);
+      if (operationIsActive) {
+        setCopyFeedback((current) => ({ ...current, [feedbackKey]: result }));
+        const timeout = window.setTimeout(() => {
+          copyTimeoutsRef.current.delete(feedbackKey);
+          setCopyFeedback((current) => {
+            if (current[feedbackKey] !== result) return current;
+            const next = { ...current };
+            delete next[feedbackKey];
+            return next;
+          });
+        }, 2000);
+        copyTimeoutsRef.current.set(feedbackKey, timeout);
+      }
     }
   };
 
@@ -242,7 +282,7 @@ const InstitutionStudents = () => {
                 <p className="section-sub">View all registered institution students and their profile details</p>
               </div>
             </div>
-            <select
+            <Select
               className="text-input"
               aria-label="Filter students by batch"
               value={selectedBatchFilter}
@@ -251,12 +291,14 @@ const InstitutionStudents = () => {
             >
               <option value="all">All batches</option>
               {batches.map((batch) => <option key={batch.batch_id} value={batch.batch_id}>{batch.name}</option>)}
-            </select>
+            </Select>
           </div>
 
           <div className="section-body" style={{ padding: 0 }}>
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>Loading students...</div>
+              <div role="status" aria-busy="true" aria-label="Loading enrolled students">
+                <Skeleton variant="table" rows={5} columns={5} />
+              </div>
             ) : filteredStudents.length === 0 ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>
                 No students found. Click "Invite Student" to add members.
@@ -284,11 +326,12 @@ const InstitutionStudents = () => {
                           </td>
                           <td style={{ color: 'var(--muted)', fontSize: '0.88rem' }}>{s.email}</td>
                           <td>
-                            <select
+                            <Select
                               className="text-input"
+                              wrapperClassName="select-inline-wrapper"
                               value={s.batch_id || ''}
                               onChange={(e) => handleAssignBatch(s.user_id, e.target.value)}
-                              style={{ padding: '4px 8px', fontSize: '0.82rem', width: 'auto' }}
+                              style={{ padding: '4px 28px 4px 8px', fontSize: '0.82rem', width: 'auto' }}
                             >
                               <option value="">Unassigned</option>
                               {batches.map((b) => (
@@ -296,7 +339,7 @@ const InstitutionStudents = () => {
                                   {b.name}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </td>
                           <td style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>
                             {s.linked_at ? new Date(s.linked_at).toLocaleDateString() : 'Today'}
@@ -331,7 +374,7 @@ const InstitutionStudents = () => {
         </section>
 
         {/* 3. Pending Invitations Table */}
-        <section className="section-card" style={{ marginTop: '24px' }}>
+        <section className="section-card institution-pending-invitations" style={{ marginTop: '24px' }}>
           <div className="section-card-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <div>
               <h2>Pending Invitations ({invitations.filter(i => i.status === 'pending').length})</h2>
@@ -356,8 +399,10 @@ const InstitutionStudents = () => {
                   </thead>
                   <tbody>
                     {invitations.slice(0, 10).map((inv, idx) => {
+                      const feedbackKey = `invitation-link:${inv.code || idx}`;
+                      const status = copyFeedback[feedbackKey];
                       return (
-                        <tr key={idx}>
+                        <tr key={inv.code || idx}>
                           <td>
                             <span style={{ fontFamily: 'monospace', background: 'var(--color-soft-orange)', color: 'var(--color-primary)', padding: '3px 6px', borderRadius: '4px' }}>
                               {inv.code.slice(0, 16)}...
@@ -380,15 +425,21 @@ const InstitutionStudents = () => {
                           <td style={{ textAlign: 'right' }}>
                             <button
                               type="button"
-                              className="btn-institution-outline"
-                              style={{ padding: '4px 8px', fontSize: '0.78rem' }}
+                              className={`btn-copy${status === 'copied' ? ' is-copied' : ''}`}
+                              disabled={status === 'copying'}
+                              aria-label={status === 'copied' ? 'Invitation link copied' : 'Copy invitation link'}
                               onClick={() => {
                                 const url = `${window.location.origin}/invitation-accept?code=${encodeURIComponent(inv.code)}`;
-                                copyToClipboard(url, 'link');
+                                void copyToClipboard(url, feedbackKey);
                               }}
                             >
-                              Copy Link
+                              {status === 'copied' ? 'COPIED' : status === 'copying' ? 'Copying…' : 'Copy Link'}
                             </button>
+                            {status === 'error' && (
+                              <span className="institution-copy-error" role="alert">
+                                Could not copy. Check clipboard access and try again.
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );
@@ -404,7 +455,7 @@ const InstitutionStudents = () => {
       {/* Modal: Invite Student */}
       {showInviteModal && (
         <div className="modal-overlay" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <div className="modal-dialog" style={{ width: '480px', maxWidth: '90vw', background: '#13141f', border: '1px solid var(--border)', borderRadius: '12px', padding: '24px' }}>
+          <div className="modal-dialog" style={{ width: '480px', maxWidth: '90vw', background: 'var(--color-surface-raised)', border: '1px solid var(--color-border)', borderRadius: '12px', padding: '24px', boxShadow: 'var(--shadow-elevated)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '1.2rem', margin: 0, color: 'var(--text)' }}>Invite Student to Institution</h2>
               <button
@@ -460,13 +511,26 @@ const InstitutionStudents = () => {
                     />
                     <button
                       type="button"
-                      className="btn-institution"
                       style={{ padding: '6px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
-                      onClick={() => copyToClipboard(`${window.location.origin}/invitation-accept?code=${encodeURIComponent(generatedInvite.code)}`, 'link')}
+                      disabled={copyFeedback['generated-invite-link'] === 'copying'}
+                      className={`btn-copy${copyFeedback['generated-invite-link'] === 'copied' ? ' is-copied' : ''}`}
+                      onClick={() => void copyToClipboard(
+                        `${window.location.origin}/invitation-accept?code=${encodeURIComponent(generatedInvite.code)}`,
+                        'generated-invite-link'
+                      )}
                     >
-                      {copiedLink ? 'Copied!' : 'Copy Link'}
+                      {copyFeedback['generated-invite-link'] === 'copied'
+                        ? 'COPIED'
+                        : copyFeedback['generated-invite-link'] === 'copying'
+                          ? 'Copying…'
+                          : 'Copy Link'}
                     </button>
                   </div>
+                  {copyFeedback['generated-invite-link'] === 'error' && (
+                    <span className="institution-copy-error" role="alert">
+                      Could not copy the link. Check clipboard access and try again.
+                    </span>
+                  )}
                 </div>
 
                 <div style={{ marginBottom: '20px' }}>
@@ -485,11 +549,21 @@ const InstitutionStudents = () => {
                       type="button"
                       className="btn-institution-outline"
                       style={{ padding: '6px 12px', fontSize: '0.82rem', whiteSpace: 'nowrap' }}
-                      onClick={() => copyToClipboard(generatedInvite.code, 'code')}
+                      disabled={copyFeedback['generated-invite-code'] === 'copying'}
+                      onClick={() => void copyToClipboard(generatedInvite.code, 'generated-invite-code')}
                     >
-                      {copiedCode ? 'Copied!' : 'Copy Code'}
+                      {copyFeedback['generated-invite-code'] === 'copied'
+                        ? 'COPIED'
+                        : copyFeedback['generated-invite-code'] === 'copying'
+                          ? 'Copying…'
+                          : 'Copy Code'}
                     </button>
                   </div>
+                  {copyFeedback['generated-invite-code'] === 'error' && (
+                    <span className="institution-copy-error" role="alert">
+                      Could not copy the code. Check clipboard access and try again.
+                    </span>
+                  )}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
@@ -510,7 +584,7 @@ const InstitutionStudents = () => {
       {/* 5. Student Details Modal */}
       {selectedStudent && (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px' }}>
-          <div style={{ background: 'var(--card-bg, #0f172a)', border: '1px solid var(--border)', borderRadius: '16px', padding: '28px', maxWidth: '480px', width: '100%', boxShadow: '0 20px 40px rgba(0,0,0,0.5)' }}>
+          <div style={{ background: 'var(--color-surface-raised)', border: '1px solid var(--color-border)', borderRadius: '16px', padding: '28px', maxWidth: '480px', width: '100%', boxShadow: 'var(--shadow-elevated)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                 <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'var(--color-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', color: '#fff', fontWeight: 'bold' }}>
@@ -533,7 +607,7 @@ const InstitutionStudents = () => {
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', padding: '16px', marginBottom: '24px', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', background: 'var(--color-surface-secondary)', borderRadius: '12px', padding: '16px', marginBottom: '24px', border: '1px solid var(--color-border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.88rem' }}>
                 <span style={{ color: 'var(--muted)' }}>Email Address:</span>
                 <strong style={{ color: 'var(--text)', wordBreak: 'break-all' }}>{selectedStudent.email}</strong>

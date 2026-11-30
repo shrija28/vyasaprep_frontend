@@ -10,6 +10,7 @@ import AdminLayout from './layouts/AdminLayout';
 import StudentLayout from './layouts/StudentLayout';
 import InstitutionLayout from './layouts/InstitutionLayout';
 import Navbar from './components/Navbar';
+import LoadingState from './components/LoadingState';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import PublicInfoPage from './pages/PublicInfoPage';
@@ -45,6 +46,7 @@ import NotFound from './pages/auto/NotFound';
 import Register from './pages/auto/Register';
 import StudentInstitutionExams from './pages/auto/StudentInstitutionExams';
 import StudentInstitutionLeaderboard from './pages/auto/StudentInstitutionLeaderboard';
+import StudentPerformance from './pages/auto/StudentPerformance';
 import Syllabus from './pages/auto/Syllabus';
 
 // ---------------------------------------------------------------------------
@@ -62,6 +64,28 @@ const resolveRole = (user) => {
   if (raw === 'student') return 'student';
   return raw; // pass through unknown values so they surface in routing logic
 };
+
+const isStudentAccount = (user, role) => (
+  role === 'student' ||
+  [
+    user?.student_subtype,
+    user?.account_type,
+    user?.user_type,
+    user?.type,
+    user?.student?.account_type,
+  ].some((value) => [
+    'individual',
+    'individual_student',
+    'direct',
+    'direct_subscriber',
+    'personal',
+    'institutional',
+    'institution_student',
+    'institution',
+    'institution_linked',
+    'dual',
+  ].includes(String(value || '').toLowerCase().trim()))
+);
 
 // Public Layout Wrapper
 const PublicLayout = ({ children }) => (
@@ -86,7 +110,7 @@ const AdminRouteGuard = () => {
   const { user, loading } = React.useContext(AuthContext);
   const location = useLocation();
 
-  if (loading) return <div className="route-loading" role="status">Checking admin access...</div>;
+  if (loading) return <LoadingState message="Checking admin access..." fullPage />;
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -127,7 +151,7 @@ const AdminRouteGuard = () => {
 const InstitutionRouteGuard = () => {
   const { user, loading } = React.useContext(AuthContext);
 
-  if (loading) return <div className="route-loading" role="status">Checking institution access...</div>;
+  if (loading) return <LoadingState message="Checking institution access..." fullPage />;
 
   const role = resolveRole(user);
   if (!user || role !== 'institution_admin') {
@@ -148,7 +172,7 @@ const StudentRouteGuard = () => {
   const { user, loading } = React.useContext(AuthContext);
   const location = useLocation();
 
-  if (loading) return <div className="route-loading" role="status">Loading...</div>;
+  if (loading) return <LoadingState message="Checking student access..." fullPage />;
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -163,7 +187,10 @@ const StudentRouteGuard = () => {
     return <Navigate to="/institution/dashboard" replace />;
   }
 
-  // Students (direct or institution-linked) are allowed through
+  if (!isStudentAccount(user, role)) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
+
   return <StudentLayout />;
 };
 
@@ -193,6 +220,8 @@ function App() {
           {/* Student Routes — protected by StudentRouteGuard */}
           <Route element={<StudentRouteGuard />}>
             <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/my-exams" element={<StudentInstitutionExams />} />
+            <Route path="/performance" element={<StudentPerformance />} />
             <Route path="/profile" element={<StudentProfile />} />
             <Route path="/exam" element={<Exam />} />
             <Route path="/subscription" element={<Navigate to="/dashboard" replace />} />
@@ -200,16 +229,16 @@ function App() {
             <Route path="/student-pricing" element={<Navigate to="/dashboard" replace />} />
 
             {/* Institution-specific student routes */}
-            <Route path="/student-institution-dashboard" element={<Dashboard />} />
-            <Route path="/student-institution-exams" element={<StudentInstitutionExams />} />
+            <Route path="/student-institution-dashboard" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/student-institution-exams" element={<Navigate to="/my-exams" replace />} />
             <Route path="/student-institution-leaderboard" element={<StudentInstitutionLeaderboard />} />
-            <Route path="/student-institution-performance" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/student-institution-performance" element={<Navigate to="/performance" replace />} />
 
             <Route path="/student/institution" element={<Navigate to="/student/institution/dashboard" replace />} />
-            <Route path="/student/institution/dashboard" element={<Dashboard />} />
-            <Route path="/student/institution/exams" element={<StudentInstitutionExams />} />
+            <Route path="/student/institution/dashboard" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/student/institution/exams" element={<Navigate to="/my-exams" replace />} />
             <Route path="/student/institution/leaderboard" element={<StudentInstitutionLeaderboard />} />
-            <Route path="/student/institution/performance" element={<Navigate to="/dashboard" replace />} />
+            <Route path="/student/institution/performance" element={<Navigate to="/performance" replace />} />
           </Route>
 
           {/* Admin Routes — protected by AdminRouteGuard */}

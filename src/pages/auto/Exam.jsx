@@ -2,174 +2,128 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import BrandLogo from '../../components/BrandLogo';
 import { AuthContext } from '../../contexts/AuthContext';
-import { AIIcon, AlertIcon, BooksIcon, CameraIcon, ExamIcon, InstitutionsIcon, LockIcon, QuestionsIcon, SirenIcon } from '../../components/icons';
+import { AIIcon, AlertIcon, BooksIcon, ExamIcon, InstitutionsIcon, LockIcon, QuestionsIcon, SirenIcon } from '../../components/icons';
 import { generateStudentId } from '../../utils/studentId';
 import { normalizeExamSubjects } from '../../utils/examStore';
-import { flattenStudentExams, getStudentExamState, isInstitutionLinkedStudent } from '../../utils/studentExamAccess';
-
-// High-precision face & liveness analyzer that verifies an actual human face is present
-// and strictly rejects covered cameras, black frames, blank walls, and Windows "Camera Off" placeholders.
-const analyzeFaceInVideo = async (video, prevFrameRef) => {
-  if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) {
-    return { detected: false, confidence: 0, reason: 'Waiting for camera feed...' };
-  }
-
-  // 1. Native Chromium Shape Detection API (if supported by Chrome/Edge)
-  if ('FaceDetector' in window) {
-    try {
-      const detector = new window.FaceDetector({ fastMode: true, maxDetectedFaces: 2 });
-      const faces = await detector.detect(video);
-      if (faces && faces.length > 0) {
-        const f = faces[0];
-        if (f.boundingBox && f.boundingBox.width > 25 && f.boundingBox.height > 25) {
-          return { detected: true, confidence: 98, reason: 'Student face verified' };
-        }
-      } else {
-        // Native FaceDetector is supported and found 0 faces in view
-        return { detected: false, confidence: 0, reason: 'No face detected in camera view' };
-      }
-    } catch (e) {
-      // Fall through to computer vision analyzer
-    }
-  }
-
-  // 2. High-Precision Computer Vision Multi-Stage Analyzer (160x120)
-  try {
-    const canvas = document.createElement('canvas');
-    const width = 160;
-    const height = 120;
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d', { willReadFrequently: true });
-    if (!ctx) return { detected: false, confidence: 0, reason: 'Canvas unavailable' };
-
-    ctx.drawImage(video, 0, 0, width, height);
-    const imgData = ctx.getImageData(0, 0, width, height);
-    const pixels = imgData.data;
-    const totalPixels = width * height;
-
-    let totalLuma = 0;
-    let monochromePixels = 0;
-    let skinPixels = 0;
-    let centerSkinPixels = 0;
-    let centerTotalPixels = 0;
-
-    // Central region (where student's head and face must be framed)
-    const cXStart = Math.floor(width * 0.18);
-    const cXEnd = Math.floor(width * 0.82);
-    const cYStart = Math.floor(height * 0.08);
-    const cYEnd = Math.floor(height * 0.92);
-
-    let skinMinX = width, skinMaxX = 0, skinMinY = height, skinMaxY = 0;
-    const centerLumas = [];
-
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-        const r = pixels[i];
-        const g = pixels[i + 1];
-        const b = pixels[i + 2];
-
-        const luma = (r * 299 + g * 587 + b * 114) / 1000;
-        totalLuma += luma;
-
-        // Monochrome / grayscale check
-        const maxCh = Math.max(r, g, b);
-        const minCh = Math.min(r, g, b);
-        const diff = maxCh - minCh;
-        if (diff < 12) {
-          monochromePixels++;
-        }
-
-        // Multi-ethnic human skin tone chromaticity locus in YCbCr and RGB
-        const Cb = -0.168736 * r - 0.331264 * g + 0.5 * b + 128;
-        const Cr = 0.5 * r - 0.418688 * g - 0.081312 * b + 128;
-
-        const isSkin = (
-          Cb >= 73 && Cb <= 135 &&
-          Cr >= 130 && Cr <= 180 &&
-          r > 45 && g > 25 && b > 15 &&
-          r > g && g >= b * 0.82 &&
-          diff > 12
-        );
-
-        const inCenter = (x >= cXStart && x <= cXEnd && y >= cYStart && y <= cYEnd);
-        if (inCenter) {
-          centerTotalPixels++;
-          centerLumas.push(luma);
-          if (isSkin) {
-            centerSkinPixels++;
-            if (x < skinMinX) skinMinX = x;
-            if (x > skinMaxX) skinMaxX = x;
-            if (y < skinMinY) skinMinY = y;
-            if (y > skinMaxY) skinMaxY = y;
-          }
-        }
-        if (isSkin) skinPixels++;
-      }
-    }
-
-    const avgLuma = totalLuma / totalPixels;
-    const monochromeRatio = monochromePixels / totalPixels;
-    const centerSkinRatio = centerTotalPixels > 0 ? (centerSkinPixels / centerTotalPixels) : 0;
-
-    // 1. Camera lens is covered or environment is pitch black
-    if (avgLuma < 15) {
-      return { detected: false, confidence: 0, reason: 'Camera lens covered or room is dark' };
-    }
-
-    // 2. Camera is overexposed (pure white glare)
-    if (avgLuma > 248) {
-      return { detected: false, confidence: 0, reason: 'Camera feed is overexposed' };
-    }
-
-    // 3. Windows "Camera Off" placeholder graphic:
-    // Windows camera driver outputs a synthetic graphic (black frame with white crossed-out camera icon).
-    // This graphic is >85% monochrome with 0.00% skin chromaticity.
-    if (monochromeRatio > 0.78 && centerSkinRatio < 0.03) {
-      return { detected: false, confidence: 0, reason: 'Camera is off (privacy shutter closed or hardware switch off)' };
-    }
-
-    // 4. Insufficient human skin tone in center region
-    if (centerSkinRatio < 0.055) {
-      return { detected: false, confidence: 0, reason: 'No student face detected in camera frame' };
-    }
-
-    // 5. Skin cluster bounding box geometry & anthropometrics
-    const boxW = skinMaxX - skinMinX;
-    const boxH = skinMaxY - skinMinY;
-    if (boxW < 16 || boxH < 20) {
-      return { detected: false, confidence: 15, reason: 'Face is too far or partially obscured' };
-    }
-
-    const aspectRatio = boxH / Math.max(1, boxW);
-    if (aspectRatio < 0.60 || aspectRatio > 2.70) {
-      return { detected: false, confidence: 20, reason: 'Please position your face upright in the oval' };
-    }
-
-    // 6. Facial luminance variance (distinguishes human facial features like eyes/brows/nose from flat surfaces)
-    let sumVar = 0;
-    const cLen = centerLumas.length;
-    for (let i = 0; i < cLen; i++) {
-      const d = centerLumas[i] - avgLuma;
-      sumVar += d * d;
-    }
-    const stdDev = Math.sqrt(sumVar / Math.max(1, cLen));
-    if (stdDev < 8) {
-      return { detected: false, confidence: 25, reason: 'Position face directly in front of camera' };
-    }
-
-    const confidence = Math.min(99, Math.round(centerSkinRatio * 140 + 50));
-    return { detected: true, confidence, reason: 'Student face verified & live' };
-  } catch (err) {
-    console.error("Face analysis error:", err);
-    return { detected: false, confidence: 0, reason: 'Analyzing camera feed...' };
-  }
-};
+import {
+  fetchCompletedSubmissionResult,
+  flattenStudentExams,
+  clearStudentExamAttempt,
+  clearSubmissionIdempotencyKey as clearStoredSubmissionIdempotencyKey,
+  getExamDurationSeconds,
+  getOrCreateSubmissionIdempotencyKey,
+  getStudentExamState,
+  isInstitutionLinkedStudent,
+  restoreStudentExamAttempt,
+  saveStudentExamAttempt,
+} from '../../utils/studentExamAccess';
+import {
+  getStudentExamCacheIdentity,
+  invalidateStudentExamQuestionCache,
+  loadStudentExamQuestions,
+} from '../../utils/studentExamQuestionCache';
 
 const resolveTakeAnotherExamRoute = (profile = null) => (
   isInstitutionLinkedStudent(profile) ? '/student/institution/exams' : '/exam'
 );
+
+const formatSubmissionTimestamp = (value) => {
+  if (!value) return 'Unavailable';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Unavailable' : date.toLocaleString();
+};
+
+const createSubmissionStorage = () => ({
+  getItem: (key) => {
+    try {
+      const sessionValue = window.sessionStorage.getItem(key);
+      if (sessionValue) return sessionValue;
+    } catch {
+      // Fall back to local storage and the in-memory key registry.
+    }
+    return window.localStorage.getItem(key);
+  },
+  setItem: (key, value) => {
+    let saved = false;
+    let lastError;
+    try {
+      window.sessionStorage.setItem(key, value);
+      saved = true;
+    } catch (error) {
+      lastError = error;
+    }
+    try {
+      window.localStorage.setItem(key, value);
+      saved = true;
+    } catch (error) {
+      lastError = error;
+    }
+    if (!saved) throw lastError;
+  },
+  removeItem: (key) => {
+    let removed = false;
+    let lastError;
+    try {
+      window.sessionStorage.removeItem(key);
+      removed = true;
+    } catch (error) {
+      lastError = error;
+    }
+    try {
+      window.localStorage.removeItem(key);
+      removed = true;
+    } catch (error) {
+      lastError = error;
+    }
+    if (!removed) throw lastError;
+  },
+});
+
+const createActiveAttemptStorage = () => ({
+  getItem: (key) => {
+    try {
+      const localValue = window.localStorage.getItem(key);
+      if (localValue) return localValue;
+    } catch {
+      // Fall back to the current tab's session storage.
+    }
+    return window.sessionStorage.getItem(key);
+  },
+  setItem: (key, value) => {
+    let saved = false;
+    let lastError;
+    try {
+      window.localStorage.setItem(key, value);
+      saved = true;
+    } catch (error) {
+      lastError = error;
+    }
+    try {
+      window.sessionStorage.setItem(key, value);
+      saved = true;
+    } catch (error) {
+      lastError = error;
+    }
+    if (!saved) throw lastError;
+  },
+  removeItem: (key) => {
+    let removed = false;
+    let lastError;
+    try {
+      window.localStorage.removeItem(key);
+      removed = true;
+    } catch (error) {
+      lastError = error;
+    }
+    try {
+      window.sessionStorage.removeItem(key);
+      removed = true;
+    } catch (error) {
+      lastError = error;
+    }
+    if (!removed) throw lastError;
+  },
+});
 
 const Exam = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -190,6 +144,9 @@ const Exam = () => {
   const [alreadyCompleted, setAlreadyCompleted] = useState(false);
   const [accessVerified, setAccessVerified] = useState(!searchParams.get('set'));
   const [accessBlockReason, setAccessBlockReason] = useState('');
+  const [accessBlockTitle, setAccessBlockTitle] = useState('');
+  const [verifiedStudentId, setVerifiedStudentId] = useState('');
+  const [activeExamId, setActiveExamId] = useState('');
 
   // Published exams state for test selection
   const [publishedSubjects, setPublishedSubjects] = useState([]);
@@ -201,13 +158,95 @@ const Exam = () => {
   const [questions, setQuestions] = useState([]);
   const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [loadError, setLoadError] = useState('');
+  const [questionRetryVersion, setQuestionRetryVersion] = useState(0);
+  const [submitError, setSubmitError] = useState('');
+  const [attemptPersistenceWarning, setAttemptPersistenceWarning] = useState('');
+  const forceQuestionRefreshRef = useRef(false);
+  const submissionKeyRef = useRef(null);
+  const activeAttemptRef = useRef(null);
+  const submissionInFlightRef = useRef(false);
+
+  const reportAttemptStorageError = (error) => {
+    console.warn('Unable to persist or restore the active exam attempt.', error);
+    setAttemptPersistenceWarning('Browser storage is unavailable. Keep this exam open; answers and timer may not be recoverable after a reload.');
+  };
+
+  const getSubmissionIdempotencyKey = () => {
+    const scope = `${verifiedStudentId}:${examSetId}`;
+    if (submissionKeyRef.current?.scope === scope) {
+      return submissionKeyRef.current.key;
+    }
+
+    const storageKey = `vyasaprep_submission_idempotency:${encodeURIComponent(scope)}`;
+    const key = getOrCreateSubmissionIdempotencyKey({
+      storage: {
+        ...createSubmissionStorage(),
+      },
+      storageKey,
+      createKey: () => (window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`),
+      onStorageError: reportAttemptStorageError,
+    });
+
+    submissionKeyRef.current = { scope, key, storageKey };
+    if (activeAttemptRef.current) {
+      activeAttemptRef.current = {
+        ...activeAttemptRef.current,
+        submissionIdempotencyKey: key,
+      };
+      saveStudentExamAttempt({
+        storage: createActiveAttemptStorage(),
+        studentId: verifiedStudentId,
+        examId: activeExamId,
+        examSetId,
+        attempt: activeAttemptRef.current,
+        onStorageError: reportAttemptStorageError,
+      });
+    }
+    return key;
+  };
+
+  const clearSubmissionIdempotencyKey = (studentId = verifiedStudentId, setId = examSetId) => {
+    const scope = `${studentId}:${setId}`;
+    const storageKey = submissionKeyRef.current?.scope === scope
+      ? submissionKeyRef.current.storageKey
+      : `vyasaprep_submission_idempotency:${encodeURIComponent(scope)}`;
+    try {
+      clearStoredSubmissionIdempotencyKey({
+        storage: createSubmissionStorage(),
+        storageKey,
+      });
+    } catch (error) {
+      console.warn('Unable to clear the completed submission retry key.', error);
+    }
+    if (submissionKeyRef.current?.scope === scope) {
+      submissionKeyRef.current = null;
+    }
+  };
+
+  const clearActiveAttempt = (
+    studentId = verifiedStudentId,
+    examId = activeExamId,
+    setId = examSetId,
+  ) => {
+    clearStudentExamAttempt({
+      storage: createActiveAttemptStorage(),
+      studentId,
+      examId,
+      examSetId: setId,
+      onStorageError: (error) => console.warn('Unable to clear the abandoned exam attempt.', error),
+    });
+    activeAttemptRef.current = null;
+  };
 
   const [started, setStarted] = useState(false);
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState({});
   const [skipped, setSkipped] = useState(new Set());
-  const EXAM_DURATION_SEC = 80 * 60; // 80 minutes
-  const [timeLeft, setTimeLeft] = useState(EXAM_DURATION_SEC);
+  const [examDurationSec, setExamDurationSec] = useState(80 * 60);
+  const [timeLeft, setTimeLeft] = useState(80 * 60);
+  const [attemptStartedAt, setAttemptStartedAt] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitResult, setSubmitResult] = useState(null);
   const [showAiModal, setShowAiModal] = useState(false);
@@ -216,45 +255,52 @@ const Exam = () => {
   // Memoized evaluated reviews for instant review mode on question paper
   const evaluatedReviews = useMemo(() => {
     if (!submitResult) return [];
+    const submittedReviews = submitResult.question_reviews;
+    if (Array.isArray(submittedReviews) && submittedReviews.length > 0) {
+      return [...submittedReviews]
+        .sort((left, right) => left.order_index - right.order_index)
+        .map((review, index) => {
+          const rawStudentAnswer = review.student_answer_raw;
+          const hasRawStudentAnswer = (
+            rawStudentAnswer !== null &&
+            rawStudentAnswer !== undefined &&
+            String(rawStudentAnswer).trim() !== ''
+          );
+          const rawIndex = hasRawStudentAnswer ? Number(rawStudentAnswer) : NaN;
+          const letterIndex = typeof rawStudentAnswer === 'string'
+            ? 'ABCD'.indexOf(rawStudentAnswer.trim().toUpperCase())
+            : -1;
+          return {
+            ...review,
+            question_number: Number.isInteger(review.order_index)
+              ? review.order_index + 1
+              : index + 1,
+            student_option_index: Number.isInteger(rawIndex)
+              ? rawIndex
+              : letterIndex >= 0
+                ? letterIndex
+                : null,
+            is_unanswered: review.status === 'unanswered',
+          };
+        });
+    }
+
     const list = submitResult.detailed_reviews || submitResult.ai_analysis?.detailed_reviews;
     if (list && Array.isArray(list) && list.length > 0) return list;
-
-    // Fallback calculation from questions & student answers
-    return questions.map((q, idx) => {
-      const studentChoice = answers[idx];
-      const isAns = studentChoice !== undefined && studentChoice !== null;
-      const isSkipped = !isAns && (skipped instanceof Set ? skipped.has(idx) : Boolean(skipped?.[idx]));
-      const correctIdx = 0;
-      return {
-        question_number: idx + 1,
-        question_text: q.text,
-        options: q.options || [],
-        student_option_index: isAns ? Number(studentChoice) : null,
-        student_answer: isAns && q.options ? q.options[studentChoice] : (isSkipped ? "Skipped" : "Not Answered"),
-        correct_option_index: correctIdx,
-        correct_answer: q.options ? q.options[correctIdx] : "Option A",
-        is_correct: isAns && Number(studentChoice) === correctIdx,
-        is_unanswered: !isAns,
-        topic: q.topic || "General",
-        subtype: q.subtype || "theory_definition",
-        subtype_label: q.subtype_label || "⚡ KCET Standard",
-        explanation: q.explanation || "Derived directly from syllabus textbook principles and formulas.",
-        ai_insight: isAns ? "KCET syllabus conceptual pattern." : "Question skipped."
-      };
-    });
-  }, [submitResult, questions, answers, skipped]);
+    return [];
+  }, [submitResult]);
 
   // Memoized evaluation summary (scores, counts, topic performance)
   const evalSummary = useMemo(() => {
     if (!submitResult) return null;
     const aiAnalysis = submitResult.ai_analysis;
     const summary = aiAnalysis?.summary || {};
-    const totalVal = submitResult.total_marks ?? summary.total ?? questions.length;
-    const scoreVal = submitResult.score ?? summary.score ?? 0;
-    const pctVal = submitResult.percentage ?? summary.percentage ?? Math.round((scoreVal / Math.max(1, totalVal)) * 100);
-    const correctCount = submitResult.correct_count ?? summary.correct_count ?? scoreVal;
-    const incorrectCount = submitResult.incorrect_count ?? summary.incorrect_count ?? 0;
-    const unansCount = submitResult.unanswered_count ?? summary.unanswered_count ?? Math.max(0, totalVal - correctCount - incorrectCount);
+    const totalVal = submitResult.total_marks ?? summary.total_marks ?? summary.total ?? null;
+    const scoreVal = submitResult.score ?? submitResult.score_obtained ?? summary.earned ?? summary.score ?? null;
+    const pctVal = submitResult.percentage ?? summary.percentage ?? submitResult.score_pct ?? null;
+    const correctCount = submitResult.correct_count ?? summary.correct_count ?? null;
+    const incorrectCount = submitResult.incorrect_count ?? summary.incorrect_count ?? summary.wrong_count ?? null;
+    const unansCount = submitResult.unanswered_count ?? summary.unanswered_count ?? null;
     return {
       score: scoreVal,
       total: totalVal,
@@ -262,9 +308,17 @@ const Exam = () => {
       correctCount,
       incorrectCount,
       unansCount,
-      band: summary.performance_band || (pctVal >= 85 ? "Outstanding Mastery" : pctVal >= 65 ? "Strong Competency" : pctVal >= 45 ? "Developing Competency" : "Foundational Review Needed"),
-      pacing: summary.pacing_assessment || `Exam completed in ${Math.floor((submitResult.time_taken_sec || 0)/60)}m ${(submitResult.time_taken_sec || 0)%60}s.`,
-      verdict: summary.overall_verdict || `Student demonstrated ${pctVal >= 50 ? 'competency' : 'review needed'} across ${subject} KCET syllabus concepts with an overall score of ${pctVal}%.`,
+      band: summary.performance_band || (pctVal === null ? 'Unavailable' : pctVal >= 85 ? "Outstanding Mastery" : pctVal >= 65 ? "Strong Competency" : pctVal >= 45 ? "Developing Competency" : "Foundational Review Needed"),
+      pacing: summary.pacing_assessment || (
+        Number.isFinite(Number(submitResult.time_taken_sec))
+          ? `Exam completed in ${Math.floor(submitResult.time_taken_sec / 60)}m ${submitResult.time_taken_sec % 60}s.`
+          : 'Time data unavailable.'
+      ),
+      verdict: summary.overall_verdict || (
+        pctVal === null
+          ? 'A score summary is unavailable for this submission.'
+          : `Student demonstrated ${pctVal >= 50 ? 'competency' : 'review needed'} across ${subject} KCET syllabus concepts with an overall score of ${pctVal}%.`
+      ),
       topicMap: aiAnalysis?.topic_breakdown || {},
       subtypeMap: aiAnalysis?.subtype_breakdown || summary.subtype_breakdown || {},
       blueprintPerf: aiAnalysis?.blueprint_performance || summary.blueprint_performance || null,
@@ -273,29 +327,7 @@ const Exam = () => {
     };
   }, [submitResult, questions.length, subject]);
 
-  const videoRef = useRef(null);
-  const videoPreviewRef = useRef(null);
-  const videoAlertRef = useRef(null);
-  const [cameraActive, setCameraActive] = useState(false);
-  const [cameraError, setCameraError] = useState('');
-  const [checkingCamera, setCheckingCamera] = useState(false);
-  const [cameraStream, setCameraStream] = useState(null);
-
-  // Student Face Visibility & Proctoring State (2-Strike System)
-  const [faceDetected, setFaceDetected] = useState(false);
-  const [faceStatus, setFaceStatus] = useState('Checking camera...');
-  const [faceConfidence, setFaceConfidence] = useState(0);
-  const [faceMissingAlert, setFaceMissingAlert] = useState(false);
-  const faceMissingAlertRef = useRef(false);
-  const [faceViolations, setFaceViolations] = useState(0);
-  const faceViolationsRef = useRef(0);
-  const [realignCountdown, setRealignCountdown] = useState(60);
   const [autoSubmittedReason, setAutoSubmittedReason] = useState('');
-  const missingFramesRef = useRef(0);
-  const consecutiveRealignedFramesRef = useRef(0);
-  const resumeGracePeriodRef = useRef(false);
-  const resumeGraceTimeoutRef = useRef(null);
-  const prevFrameRef = useRef(null);
 
   // Anti-Cheat & Tab Switch Tracking (2-Strike System)
   const [tabViolations, setTabViolations] = useState(0);
@@ -326,240 +358,8 @@ const Exam = () => {
     window.focus();
   };
 
-  // Synchronize faceMissingAlertRef
-  useEffect(() => {
-    faceMissingAlertRef.current = faceMissingAlert;
-  }, [faceMissingAlert]);
-
-  // Safe helper to attach webcam stream to any video element
-  const attachStream = (el) => {
-    if (el && cameraStream) {
-      if (el.srcObject !== cameraStream) {
-        el.srcObject = cameraStream;
-      }
-      el.play().catch(() => {});
-    }
-  };
-
-  const handleResumeExam = () => {
-    setFaceMissingAlert(false);
-    missingFramesRef.current = 0;
-    consecutiveRealignedFramesRef.current = 0;
-    // 5-second grace period after resuming so user posture change doesn't trigger strike
-    resumeGracePeriodRef.current = true;
-    if (resumeGraceTimeoutRef.current) clearTimeout(resumeGraceTimeoutRef.current);
-    resumeGraceTimeoutRef.current = setTimeout(() => {
-      resumeGracePeriodRef.current = false;
-    }, 5000);
-  };
-
   const [studentDetails, setStudentDetails] = useState({ name: 'Loading...', id: 'Loading...' });
-
-  const startCamera = async () => {
-    try {
-      setCheckingCamera(true);
-      setCameraError('');
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setCameraError('Camera API is not supported on this browser. Please use Chrome, Edge, or Firefox.');
-        setCameraActive(false);
-        return;
-      }
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
-        audio: false
-      });
-      const videoTracks = stream.getVideoTracks();
-      if (!videoTracks || videoTracks.length === 0) {
-        setCameraError('No video feed detected from your webcam. Please ensure your camera is plugged in and turned on.');
-        setCameraActive(false);
-        return;
-      }
-
-      setCameraStream(stream);
-      setCameraActive(true);
-
-      // Attach immediately to preview if element exists
-      if (videoPreviewRef.current) {
-        videoPreviewRef.current.srcObject = stream;
-        videoPreviewRef.current.play().catch(() => {});
-      }
-
-      videoTracks.forEach(track => {
-        track.onended = () => {
-          setCameraActive(false);
-          setCameraError('Camera was disconnected. Please turn on your camera to continue.');
-        };
-        track.onmute = () => {
-          setCameraActive(false);
-          setCameraError('Camera is muted or covered. Please enable your camera to continue.');
-        };
-        track.onunmute = () => {
-          setCameraActive(true);
-          setCameraError('');
-        };
-      });
-    } catch (err) {
-      console.error("Camera access failed:", err);
-      setCameraActive(false);
-      if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
-        setCameraError('Camera permission was denied. Please allow camera access in your browser settings (lock icon in address bar) to continue.');
-      } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
-        setCameraError('No camera found on your device. A working webcam is strictly required to take this test.');
-      } else {
-        setCameraError('Unable to access camera: ' + (err.message || 'Please check device permissions.'));
-      }
-    } finally {
-      setCheckingCamera(false);
-    }
-  };
-
-  // Automatically turn on webcam ONLY when a specific exam is selected or active
-  useEffect(() => {
-    if (examSetId && accessVerified && !accessBlockReason && !submitResult) {
-      startCamera();
-    } else if ((!examSetId || accessBlockReason) && cameraStream) {
-      cameraStream.getTracks().forEach(t => t.stop());
-      setCameraStream(null);
-      setCameraActive(false);
-    }
-  }, [examSetId, started, submitResult, accessVerified, accessBlockReason]);
-
-  // Cleanup camera stream when component unmounts or exam is submitted
-  useEffect(() => {
-    return () => {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-      }
-    };
-  }, []);
-
-  // Attach stream to video elements when stream or cameraActive changes
-  useEffect(() => {
-    if (cameraStream) {
-      if (videoPreviewRef.current) attachStream(videoPreviewRef.current);
-      if (videoRef.current) attachStream(videoRef.current);
-      if (videoAlertRef.current) attachStream(videoAlertRef.current);
-    }
-  }, [started, cameraStream, cameraActive, faceMissingAlert]);
-
-  // Real-time Face Verification loop (runs every 250ms while camera is active)
-  useEffect(() => {
-    if (!cameraStream || !cameraActive) {
-      setFaceDetected(false);
-      setFaceStatus('Camera is off');
-      return;
-    }
-
-    const interval = setInterval(async () => {
-      let activeVideo = videoPreviewRef.current;
-      if (started) {
-        if (faceMissingAlertRef.current && videoAlertRef.current && videoAlertRef.current.readyState >= 2) {
-          activeVideo = videoAlertRef.current;
-        } else if (videoRef.current && videoRef.current.readyState >= 2) {
-          activeVideo = videoRef.current;
-        } else if (videoAlertRef.current && videoAlertRef.current.readyState >= 2) {
-          activeVideo = videoAlertRef.current;
-        }
-      }
-
-      if (!activeVideo || activeVideo.readyState < 2) return;
-
-      const result = await analyzeFaceInVideo(activeVideo, prevFrameRef);
-      setFaceDetected(result.detected);
-      setFaceConfidence(result.confidence);
-      setFaceStatus(result.reason);
-
-      if (started && !submitResult) {
-        // If tab switch warning modal is currently open, pause face strike evaluation so strikes do not conflict
-        if (tabSwitchAlertRef.current) return;
-
-        // STATE A: Warning 1 Modal is Currently Open (Waiting for student to realign face)
-        if (faceMissingAlertRef.current) {
-          if (result.detected) {
-            consecutiveRealignedFramesRef.current += 1;
-            // Auto-resume after ~2 seconds (8 ticks at 250ms) of continuously verified face
-            if (consecutiveRealignedFramesRef.current >= 8 && faceViolationsRef.current === 1) {
-              handleResumeExam();
-            }
-          } else {
-            consecutiveRealignedFramesRef.current = 0;
-          }
-          // Crucial: NEVER trigger Strike 2 from standard ticks while the Warning 1 modal is open!
-          return;
-        }
-
-        // STATE B: Post-Resume 5-second Grace Period
-        if (resumeGracePeriodRef.current) {
-          missingFramesRef.current = 0;
-          return;
-        }
-
-        // STATE C: Live Exam Proctoring Monitoring
-        if (!result.detected) {
-          missingFramesRef.current += 1;
-          // When face is missing/covered for ~2 seconds (8 ticks at 250ms)
-          if (missingFramesRef.current >= 8) {
-            if (faceViolationsRef.current === 0) {
-              // STRIKE 1: First Warning (1 of 2)
-              faceViolationsRef.current = 1;
-              setFaceViolations(1);
-              setRealignCountdown(60); // 60 seconds generous window
-              setFaceMissingAlert(true);
-              missingFramesRef.current = 0;
-              consecutiveRealignedFramesRef.current = 0;
-            } else if (faceViolationsRef.current === 1) {
-              // STRIKE 2: Second time face not recognized during exam -> Automatically submit test!
-              faceViolationsRef.current = 2;
-              setFaceViolations(2);
-              setFaceMissingAlert(true);
-              const reason = 'Face was not recognized for the second time. Per KCET proctoring regulations, your test was automatically cancelled and submitted.';
-              setAutoSubmittedReason(reason);
-              setTimeout(() => {
-                handleSubmitExamRef.current?.(reason);
-              }, 1500);
-            }
-          }
-        } else {
-          // Face is recognized during normal exam
-          missingFramesRef.current = 0;
-        }
-      }
-    }, 250);
-
-    return () => clearInterval(interval);
-  }, [cameraStream, cameraActive, started, submitResult]);
-
-  // Re-alignment countdown timer for Strike 1 (60 seconds)
-  useEffect(() => {
-    if (!faceMissingAlert || faceViolations !== 1 || submitResult) return;
-
-    const cdTimer = setInterval(() => {
-      setRealignCountdown(prev => {
-        if (prev <= 1) {
-          clearInterval(cdTimer);
-          // 60 seconds expired without student realigning face -> Triggers Strike 2 and auto-submits!
-          faceViolationsRef.current = 2;
-          setFaceViolations(2);
-          const reason = 'Face was not recognized within the allowed 60-second time limit. Test automatically submitted.';
-          setAutoSubmittedReason(reason);
-          setTimeout(() => {
-            handleSubmitExamRef.current?.(reason);
-          }, 1200);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(cdTimer);
-  }, [faceMissingAlert, faceViolations, submitResult]);
-
-  // Stop camera when exam is submitted or completed
-  useEffect(() => {
-    if (submitResult && cameraStream) {
-      cameraStream.getTracks().forEach(t => t.stop());
-    }
-  }, [submitResult]);
+  const questionCacheStudentId = getStudentExamCacheIdentity(user || storedUser);
 
   // 1. Fetch student details
   useEffect(() => {
@@ -746,6 +546,9 @@ const Exam = () => {
     if (!currentSet) {
       setAlreadyCompleted(false);
       setAccessBlockReason('');
+      setAccessBlockTitle('');
+      setVerifiedStudentId('');
+      setActiveExamId('');
       setAccessVerified(true);
       return undefined;
     }
@@ -753,18 +556,104 @@ const Exam = () => {
     let active = true;
     setAccessVerified(false);
     setAccessBlockReason('');
+    setAccessBlockTitle('');
+    setVerifiedStudentId('');
     setAlreadyCompleted(false);
 
     const verifyAccess = async () => {
+      let currentBlockTitle = '';
+      const setBlockTitle = (title) => {
+        currentBlockTitle = title;
+        setAccessBlockTitle(title);
+      };
       try {
+        const authResponse = await fetch('/api/auth/me', { credentials: 'include' });
+        if (!authResponse.ok) {
+          setBlockTitle(authResponse.status === 401 ? 'Sign In Required' : 'Unable to Verify Student Session');
+          throw new Error('Your student session could not be verified. Please sign in again.');
+        }
+        const sessionProfile = await authResponse.json();
+        if (!sessionProfile?.authenticated || sessionProfile.role !== 'student') {
+          setBlockTitle('Student Access Required');
+          throw new Error('A valid student session is required to access this exam.');
+        }
+        const sessionStudentId = getStudentExamCacheIdentity(sessionProfile);
+        if (
+          questionCacheStudentId &&
+          sessionStudentId &&
+          questionCacheStudentId !== sessionStudentId
+        ) {
+          invalidateStudentExamQuestionCache({ studentId: questionCacheStudentId });
+          throw new Error('The active student account changed. Please reload your exam list.');
+        }
+
         const response = await fetch('/api/student/exams', { credentials: 'include' });
-        if (!response.ok) throw new Error('Exam access could not be verified.');
+        if (!response.ok) {
+          setBlockTitle(response.status === 401 ? 'Sign In Required' : 'Unable to Verify Exam Assignment');
+          throw new Error('Exam access could not be verified.');
+        }
         const exams = flattenStudentExams(await response.json());
+        if (!active) return;
         const assignedExam = exams.find((exam) => String(exam.assigned_set_id || '') === currentSet);
+        const durationSeconds = getExamDurationSeconds(assignedExam);
+        const currentExamId = String(assignedExam?.exam_id || '');
+        setExamDurationSec(durationSeconds);
+        setTimeLeft(durationSeconds);
+        setActiveExamId(currentExamId);
         const state = getStudentExamState(assignedExam);
         const canOpen = state === 'available' || state === 'retake';
+        const savedAttempt = restoreStudentExamAttempt({
+          storage: createActiveAttemptStorage(),
+          studentId: sessionStudentId,
+          examId: currentExamId,
+          examSetId: currentSet,
+          durationSeconds,
+          onStorageError: reportAttemptStorageError,
+        });
+        activeAttemptRef.current = savedAttempt;
+        if (state === 'retake' && !savedAttempt) {
+          clearSubmissionIdempotencyKey(sessionStudentId, currentSet);
+        }
 
-        if (!active) return;
+        if (state === 'completed') {
+          setAlreadyCompleted(true);
+          const recovered = await fetchCompletedSubmissionResult(fetch, currentSet);
+          if (!active) return;
+          if (recovered) {
+            clearActiveAttempt(sessionStudentId, currentExamId, currentSet);
+            clearSubmissionIdempotencyKey(sessionStudentId, currentSet);
+            if (submissionKeyRef.current?.scope === `${sessionStudentId}:${currentSet}`) {
+              submissionKeyRef.current = null;
+            }
+            const orderedReviews = [...recovered.question_reviews]
+              .sort((left, right) => left.order_index - right.order_index);
+            setQuestions(orderedReviews.map((review) => ({
+              id: review.question_id,
+              text: review.question_text,
+              options: Array.isArray(review.options) ? review.options : [],
+              topic: review.topic || 'General',
+              marks: 1,
+              type: 'MCQ',
+            })));
+            setAnswers(Object.fromEntries(orderedReviews
+              .filter((review) => review.student_answer_raw !== null && review.student_answer_raw !== undefined)
+              .map((review) => [String(review.order_index), review.student_answer_raw])));
+            setSkipped(new Set(orderedReviews
+              .map((review, index) => review.status === 'unanswered' ? index : null)
+              .filter((index) => index !== null)));
+            setVerifiedStudentId(sessionStudentId);
+            setSubmitResult(recovered);
+            setStarted(orderedReviews.length > 0);
+            setCurrentQ(0);
+            return;
+          }
+          setAccessBlockReason(
+            'This exam has already been submitted, but its historical review is unavailable.'
+          );
+          setBlockTitle('Exam Already Completed');
+          return;
+        }
+
         setAlreadyCompleted(state === 'completed');
         if (!canOpen) {
           const reasons = {
@@ -773,10 +662,65 @@ const Exam = () => {
             upcoming: 'This exam is not available yet.',
             unavailable: 'This set is not currently assigned or available to your account.',
           };
+          const titles = {
+            completed: 'Exam Already Completed',
+            expired: 'Exam Expired',
+            upcoming: 'Exam Not Started',
+            unavailable: 'Exam Not Available',
+          };
+          setBlockTitle(titles[state] || 'Exam Not Available');
           setAccessBlockReason(reasons[state] || 'This exam is not available to your account.');
+          return;
+        }
+
+        const accessResponse = await fetch('/api/exam/check-access', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ exam_set_id: currentSet }),
+        });
+        if (!accessResponse.ok) {
+          const accessError = await accessResponse.json().catch(() => null);
+          const errorCode = String(accessError?.error_code || accessError?.error || '').toLowerCase();
+          const errorTitles = {
+            exam_not_started: 'Exam Not Started',
+            exam_expired: 'Exam Expired',
+            subscription_required: 'Subscription Required',
+            quota_exhausted: 'Free-Plan Attempt Limit Reached',
+            institution_quota_exhausted: 'Institution Attempt Limit Reached',
+            already_attempted: 'Retake Not Available',
+          };
+          setBlockTitle(
+            accessResponse.status === 401
+              ? 'Sign In Required'
+              : errorTitles[errorCode] ||
+                (accessResponse.status === 404
+                  ? 'Exam Not Available'
+                  : accessResponse.status >= 500
+                    ? 'Unable to Verify Exam Access'
+                    : 'Exam Access Denied')
+          );
+          throw new Error(
+            accessError?.message ||
+            'Your subscription or exam eligibility could not be verified.'
+          );
+        }
+
+        if (active) {
+          setVerifiedStudentId(sessionStudentId);
+          if (savedAttempt) {
+            submissionKeyRef.current = {
+              scope: `${sessionStudentId}:${currentSet}`,
+              key: savedAttempt.submissionIdempotencyKey,
+              storageKey: `vyasaprep_submission_idempotency:${encodeURIComponent(`${sessionStudentId}:${currentSet}`)}`,
+            };
+          }
         }
       } catch (error) {
         if (active) {
+          if (!currentBlockTitle) {
+            setBlockTitle('Unable to Verify Exam Access');
+          }
           setAccessBlockReason(error.message || 'Exam access could not be verified.');
         }
       } finally {
@@ -786,7 +730,7 @@ const Exam = () => {
 
     verifyAccess();
     return () => { active = false; };
-  }, [searchParams]);
+  }, [searchParams, questionCacheStudentId]);
 
   // Fetch published exams when no exam is currently chosen
   const fetchPublishedExams = async () => {
@@ -830,7 +774,7 @@ const Exam = () => {
       let hasExams = data && ((Array.isArray(data.subjects) && data.subjects.length > 0) || (Array.isArray(data.exams) && data.exams.length > 0));
 
       if (!hasExams) {
-        res = await fetch('/api/student/institution/exams', { credentials: 'include' });
+        res = await fetch('/api/institution/student/exams', { credentials: 'include' });
         if (res.ok) {
           const instData = await res.json().catch(() => null);
           if (instData && ((Array.isArray(instData.subjects) && instData.subjects.length > 0) || (Array.isArray(instData.exams) && instData.exams.length > 0))) {
@@ -905,6 +849,8 @@ const Exam = () => {
     const setId = setObj.exam_set_id;
     const subj = subjGroup.subject || 'General';
     const name = exam.exam_name || `${subj} Mock Exam`;
+    forceQuestionRefreshRef.current = false;
+    setSubmitError('');
     setAccessVerified(false);
     setAccessBlockReason('');
     setExamSetId(setId);
@@ -919,12 +865,49 @@ const Exam = () => {
   };
 
   // Handle going back to the relevant exam selection page without breaking the student type flow.
-  const handleBackToExamSelection = () => {
-    if (cameraStream) {
-      cameraStream.getTracks().forEach(t => t.stop());
-      setCameraStream(null);
-      setCameraActive(false);
+  const handleBeginExam = () => {
+    setAttemptPersistenceWarning('');
+    const startedAt = Date.now();
+    const submissionIdempotencyKey = getSubmissionIdempotencyKey();
+    const attempt = {
+      startedAt,
+      durationSeconds: examDurationSec,
+      remainingSeconds: examDurationSec,
+      answers: {},
+      currentQuestion: 0,
+      submissionIdempotencyKey,
+    };
+    activeAttemptRef.current = attempt;
+    const persisted = saveStudentExamAttempt({
+      storage: createActiveAttemptStorage(),
+      studentId: verifiedStudentId,
+      examId: activeExamId,
+      examSetId,
+      attempt,
+      onStorageError: reportAttemptStorageError,
+    });
+    if (!persisted) {
+      clearActiveAttempt();
+      clearSubmissionIdempotencyKey();
+      setAttemptPersistenceWarning('Exam start is blocked because this browser cannot save the retry key and active attempt. Enable browser storage and try again.');
+      return;
     }
+    setAnswers({});
+    setCurrentQ(0);
+    setAttemptStartedAt(startedAt);
+    setTimeLeft(examDurationSec);
+    setStarted(true);
+  };
+
+  const handleBackToExamSelection = () => {
+    clearActiveAttempt();
+    clearSubmissionIdempotencyKey();
+    if (submissionKeyRef.current?.scope === `${verifiedStudentId}:${examSetId}`) {
+      submissionKeyRef.current = null;
+    }
+    setAttemptStartedAt(null);
+    setAttemptPersistenceWarning('');
+    setStarted(false);
     const nextRoute = resolveTakeAnotherExamRoute(user || storedUser);
     if (isInstitutionStudentRoute) {
       setExamSetId('');
@@ -940,6 +923,7 @@ const Exam = () => {
       setCurrentQ(0);
       setNavFilter('all');
       setLoadError('');
+      setSubmitError('');
       setSearchParams({});
       navigate(nextRoute, { replace: true });
       return;
@@ -957,6 +941,7 @@ const Exam = () => {
     setCurrentQ(0);
     setNavFilter('all');
     setLoadError('');
+    setSubmitError('');
     setSearchParams({});
     fetchPublishedExams();
   };
@@ -982,103 +967,175 @@ const Exam = () => {
     return list;
   }, [publishedSubjects, selectedSubjectFilter, searchQuery]);
 
-  // Fetch questions once a specific exam set is selected (unless already completed)
+  const handleRetryQuestionLoad = () => {
+    forceQuestionRefreshRef.current = true;
+    setQuestionRetryVersion((version) => version + 1);
+  };
+
+  // Access verification stays authoritative; only validated question content may be reused.
   useEffect(() => {
-    if (!examSetId || !accessVerified || accessBlockReason) {
+    if (!examSetId || !accessVerified || accessBlockReason || alreadyCompleted || submitResult) {
       setLoadingQuestions(false);
-      return;
+      return undefined;
     }
 
-    const fetchQuestions = async () => {
+    let active = true;
+    const shouldForceRefresh = forceQuestionRefreshRef.current;
+    forceQuestionRefreshRef.current = false;
+
+    const loadQuestions = async () => {
       setLoadingQuestions(true);
       setLoadError('');
+      setQuestions([]);
 
       try {
         const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(examSetId);
-        let loadedSuccessfully = false;
+        if (!isUuid) {
+          throw new Error('Question content is unavailable from the exam service. This assigned exam cannot be started with substitute questions.');
+        }
 
-        if (isUuid) {
-          try {
-            const res = await fetch(`/api/student/exams/${examSetId}`, { credentials: 'include' });
-            const data = await res.json();
-            if (res.ok && data.questions && data.questions.length > 0) {
-              setQuestions(data.questions.map((q, idx) => ({
-                id: `q${idx + 1}`,
-                text: q.q || q.text || q.question_text,
-                options: Array.isArray(q.opts) ? q.opts : (Array.isArray(q.options) ? q.options : (typeof q.opts === 'string' ? JSON.parse(q.opts) : [])),
-                topic: q.topic || 'General',
-                subtype: q.subtype || 'theory_definition',
-                explanation: q.exp || q.explanation || '',
-                marks: q.marks || 1,
-                // correct_option is the 0-based index of the right answer ("0","1","2","3").
-                // Stored here so handleSubmitExam can compute an accurate local score
-                // that matches the backend's evaluation. Without this the frontend
-                // defaults every correct answer to index 0 and produces wrong counts.
-                correct_option: q.ans !== undefined ? String(q.ans) : undefined,
-              })));
-              if (data.subject) setSubject(data.subject);
-              loadedSuccessfully = true;
+        const result = await loadStudentExamQuestions({
+          studentId: verifiedStudentId,
+          examSetId,
+          forceRefresh: shouldForceRefresh,
+          verifyAccess: () => (
+            accessVerified &&
+            !accessBlockReason &&
+            (!questionCacheStudentId || questionCacheStudentId === verifiedStudentId)
+          ),
+          fetchQuestions: async () => {
+            const response = await fetch(`/api/student/exams/${examSetId}`, { credentials: 'include' });
+            if (!response.ok) {
+              throw new Error('Question content could not be loaded. Check your connection and retry.');
             }
-          } catch (e) {
-            console.warn('API question fetch failed, attempting local fallback:', e);
-          }
-        }
 
-        if (!loadedSuccessfully) {
-          setQuestions([]);
-          setLoadError('Question content is unavailable from the exam service. This assigned exam cannot be started with substitute questions.');
+            const data = await response.json();
+            if (!Array.isArray(data.questions) || data.questions.length === 0) {
+              throw new Error('Question content is unavailable from the exam service. This assigned exam cannot be started with substitute questions.');
+            }
+
+            return {
+              subject: data.subject || '',
+              questions: data.questions.map((question, index) => ({
+                id: `q${index + 1}`,
+                text: question.q || question.text || question.question_text,
+                options: Array.isArray(question.opts)
+                  ? question.opts
+                  : Array.isArray(question.options)
+                    ? question.options
+                    : typeof question.opts === 'string'
+                      ? JSON.parse(question.opts)
+                      : [],
+                topic: question.topic || 'General',
+                subtype: question.subtype || 'theory_definition',
+                marks: question.marks || 1,
+                type: question.type,
+                image: question.image,
+                images: question.images,
+                image_url: question.image_url,
+                image_alt: question.image_alt,
+                diagram: question.diagram,
+                diagrams: question.diagrams,
+                diagram_url: question.diagram_url,
+                diagram_alt: question.diagram_alt,
+                passage: question.passage,
+                stimulus: question.stimulus,
+                table: question.table,
+                table_data: question.table_data,
+                directions: question.directions,
+                instructions: question.instructions,
+                option_images: question.option_images,
+                option_metadata: question.option_metadata,
+              })),
+            };
+          },
+        });
+
+        if (!active) return;
+        setQuestions(result.questions);
+        if (result.subject) setSubject(result.subject);
+        const savedAttempt = restoreStudentExamAttempt({
+          storage: createActiveAttemptStorage(),
+          studentId: verifiedStudentId,
+          examId: activeExamId,
+          examSetId,
+          durationSeconds: examDurationSec,
+          onStorageError: reportAttemptStorageError,
+        });
+        if (savedAttempt) {
+          activeAttemptRef.current = savedAttempt;
+          if (savedAttempt.submissionIdempotencyKey) {
+            submissionKeyRef.current = {
+              scope: `${verifiedStudentId}:${examSetId}`,
+              key: savedAttempt.submissionIdempotencyKey,
+              storageKey: `vyasaprep_submission_idempotency:${encodeURIComponent(`${verifiedStudentId}:${examSetId}`)}`,
+            };
+          }
+          setAnswers(savedAttempt.answers);
+          setSkipped(new Set(Array.isArray(savedAttempt.skipped) ? savedAttempt.skipped : []));
+          setCurrentQ(Math.min(
+            Number.isInteger(savedAttempt.currentQuestion) ? savedAttempt.currentQuestion : 0,
+            Math.max(0, result.questions.length - 1),
+          ));
+          setAttemptStartedAt(savedAttempt.startedAt);
+          setTimeLeft(savedAttempt.remainingSeconds);
+          setStarted(true);
         }
-      } catch (err) {
-        setQuestions([]);
-        setLoadError('Question content could not be verified. Return to My Exams and try again.');
+      } catch (error) {
+        if (active) {
+          setQuestions([]);
+          setLoadError(error.message || 'Question content could not be verified. Return to My Exams and try again.');
+        }
       } finally {
-        setLoadingQuestions(false);
+        if (active) setLoadingQuestions(false);
       }
     };
 
-    fetchQuestions();
-  }, [examSetId, accessVerified, accessBlockReason]);
+    loadQuestions();
+    return () => { active = false; };
+  }, [
+    examSetId,
+    activeExamId,
+    accessVerified,
+    accessBlockReason,
+    alreadyCompleted,
+    submitResult,
+    questionCacheStudentId,
+    verifiedStudentId,
+    examDurationSec,
+    questionRetryVersion,
+  ]);
+
+  useEffect(() => {
+    if (!started || submitResult || !attemptStartedAt || !activeAttemptRef.current) return;
+    const record = {
+      ...activeAttemptRef.current,
+      startedAt: attemptStartedAt,
+      durationSeconds: examDurationSec,
+      answers,
+      skipped: [...skipped],
+      currentQuestion: currentQ,
+    };
+    saveStudentExamAttempt({
+      storage: createActiveAttemptStorage(),
+      studentId: verifiedStudentId,
+      examId: activeExamId,
+      examSetId,
+      attempt: record,
+      onStorageError: reportAttemptStorageError,
+    });
+    activeAttemptRef.current = record;
+  }, [started, submitResult, attemptStartedAt, examDurationSec, answers, skipped, currentQ, verifiedStudentId, activeExamId, examSetId]);
 
   const handleSubmitExamRef = useRef(null);
   const handleSubmitExam = async (violationReason = '') => {
-    if (submitting) return;
+    if (submitting || submissionInFlightRef.current) return;
+    submissionInFlightRef.current = true;
     setSubmitting(true);
+    setSubmitError('');
 
     const effectiveReason = violationReason || autoSubmittedReason || '';
-
-    // Calculate exact evaluation metrics across all questions
-    let exactCorrect = 0;
-    let exactIncorrect = 0;
-    let exactUnanswered = 0;
-
-    questions.forEach((q, idx) => {
-      const studentAns = answers[idx];
-      if (studentAns === undefined || studentAns === null) {
-        exactUnanswered++;
-      } else {
-        let correctIdx = 0;
-        if (q.correct_option !== undefined && q.correct_option !== null) {
-          const cStr = String(q.correct_option).trim();
-          if (/^\d+$/.test(cStr)) {
-            correctIdx = parseInt(cStr, 10);
-          } else {
-            const upper = cStr.toUpperCase();
-            if (upper === 'A') correctIdx = 0;
-            else if (upper === 'B') correctIdx = 1;
-            else if (upper === 'C') correctIdx = 2;
-            else if (upper === 'D') correctIdx = 3;
-          }
-        }
-        if (Number(studentAns) === correctIdx) {
-          exactCorrect++;
-        } else {
-          exactIncorrect++;
-        }
-      }
-    });
-
-    const totalQCount = questions.length || 60;
-    const exactPercentage = Math.round((exactCorrect / Math.max(1, totalQCount)) * 100);
+    const idempotencyKey = getSubmissionIdempotencyKey();
 
     // Format answers map for backend: { "0": "1", "1": "3", ... }
     const formattedAnswers = {};
@@ -1086,7 +1143,7 @@ const Exam = () => {
       formattedAnswers[String(qIdx)] = String(answers[qIdx]);
     });
 
-    const timeTaken = Math.max(1, EXAM_DURATION_SEC - timeLeft);
+    const timeTaken = Math.min(examDurationSec, Math.max(0, examDurationSec - timeLeft));
 
     const recordLocalSubmission = (submissionData) => {
       try {
@@ -1104,6 +1161,13 @@ const Exam = () => {
           localStorage.setItem('vyasaprep_active_student_id', activeStudentId);
         }
 
+        const recordedPercentage = submissionData.percentage ??
+          submissionData.score_pct ??
+          submissionData.ai_analysis?.summary?.percentage ??
+          null;
+        const hasRecordedPercentage = recordedPercentage !== null &&
+          recordedPercentage !== undefined &&
+          Number.isFinite(Number(recordedPercentage));
         const newRecord = {
           id: `sub-${Date.now()}`,
           student_id: activeStudentId,
@@ -1114,16 +1178,18 @@ const Exam = () => {
           exam_id: examSetId,
           exam_name: examName || `${subject} Practice Exam`,
           subject: subject || 'General',
-          set_label: setLabel || 'A',
-          score: submissionData.score ?? exactCorrect,
-          total_marks: submissionData.total_marks ?? totalQCount,
-          correct_count: submissionData.correct_count ?? exactCorrect,
-          incorrect_count: submissionData.incorrect_count ?? exactIncorrect,
-          unanswered_count: submissionData.unanswered_count ?? exactUnanswered,
-          percentage: submissionData.percentage ?? exactPercentage,
-          status: (submissionData.percentage ?? exactPercentage) >= 40 ? 'Pass' : 'Fail',
-          submitted_at: new Date().toISOString(),
-          time_taken_sec: timeTaken
+          set_label: searchParams.get('label') || 'A',
+          score: submissionData.score ?? submissionData.ai_analysis?.summary?.earned ?? submissionData.ai_analysis?.summary?.score ?? null,
+          total_marks: submissionData.total_marks ?? submissionData.ai_analysis?.summary?.total_marks ?? submissionData.ai_analysis?.summary?.total ?? null,
+          correct_count: submissionData.correct_count ?? submissionData.ai_analysis?.summary?.correct_count ?? null,
+          incorrect_count: submissionData.incorrect_count ?? submissionData.ai_analysis?.summary?.incorrect_count ?? null,
+          unanswered_count: submissionData.unanswered_count ?? submissionData.ai_analysis?.summary?.unanswered_count ?? null,
+          percentage: recordedPercentage,
+          status: hasRecordedPercentage
+            ? Number(recordedPercentage) >= 40 ? 'Pass' : 'Fail'
+            : 'Unavailable',
+          submitted_at: submissionData.submitted_at ?? submissionData.submission?.submitted_at ?? null,
+          time_taken_sec: submissionData.time_taken_sec ?? null
         };
         const updated = [newRecord, ...existing.filter(s => {
           if (!s) return false;
@@ -1135,9 +1201,15 @@ const Exam = () => {
           return !(s.exam_set_id === examSetId || s.exam_name === newRecord.exam_name);
         })];
         localStorage.setItem('vyasaprep_submissions', JSON.stringify(updated));
-        window.dispatchEvent(new CustomEvent('exam-submitted', { detail: newRecord }));
-        window.dispatchEvent(new CustomEvent('exam-completed', { detail: newRecord }));
-        window.dispatchEvent(new Event('storage'));
+        const eventDetails = {
+          ...newRecord,
+          cache_student_id: verifiedStudentId,
+        };
+        window.dispatchEvent(new CustomEvent('exam-submitted', { detail: eventDetails }));
+        window.dispatchEvent(new CustomEvent('exam-completed', { detail: eventDetails }));
+        window.dispatchEvent(new CustomEvent('storage', {
+          detail: { cache_student_id: verifiedStudentId, exam_set_id: examSetId },
+        }));
       } catch (e) {
         console.error('Error recording local submission:', e);
       }
@@ -1151,73 +1223,48 @@ const Exam = () => {
         body: JSON.stringify({
           exam_set_id: examSetId,
           answers: formattedAnswers,
-          time_taken_sec: timeTaken
+          time_taken_sec: timeTaken,
+          idempotency_key: idempotencyKey,
         })
       });
 
       const data = await res.json();
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        setCameraStream(null);
-        setCameraActive(false);
-      }
       if (res.ok) {
-        // Use the backend's authoritative evaluation as the primary source.
-        // The backend runs score_submission() which correctly compares each
-        // submitted answer index against the stored correct_option index.
-        // Only fall back to the locally-computed values when the backend
-        // response is missing a field (e.g. older API version).
+        const hasBackendEvaluation = [
+          data.score,
+          data.correct_count,
+          data.percentage,
+          data.ai_analysis?.summary?.score,
+        ].some((value) => value !== undefined && value !== null);
+        if (!hasBackendEvaluation) {
+          setSubmitError('The exam was not evaluated by the server. Your answers are preserved; please retry submission.');
+          return;
+        }
+
         const finalObj = {
           ...data,
-          score:           data.score           ?? data.correct_count ?? exactCorrect,
-          total_marks:     data.total_marks      ?? totalQCount,
-          correct_count:   data.correct_count    ?? exactCorrect,
-          incorrect_count: data.incorrect_count  ?? exactIncorrect,
-          unanswered_count:data.unanswered_count ?? exactUnanswered,
-          percentage:      data.percentage       ?? exactPercentage,
           autoSubmitted: Boolean(effectiveReason),
           violationReason: effectiveReason
         };
+        clearSubmissionIdempotencyKey();
+        clearActiveAttempt();
+        setAttemptStartedAt(null);
         setSubmitResult(finalObj);
         recordLocalSubmission(finalObj);
+        if (verifiedStudentId) {
+          invalidateStudentExamQuestionCache({
+            studentId: verifiedStudentId,
+            examSetId,
+          });
+        }
         setCurrentQ(0);
       } else {
-        const finalObj = {
-          score: exactCorrect,
-          total_marks: totalQCount,
-          percentage: exactPercentage,
-          correct_count: exactCorrect,
-          incorrect_count: exactIncorrect,
-          unanswered_count: exactUnanswered,
-          message: data.message || 'Exam evaluated successfully',
-          autoSubmitted: Boolean(effectiveReason),
-          violationReason: effectiveReason
-        };
-        setSubmitResult(finalObj);
-        recordLocalSubmission(finalObj);
-        setCurrentQ(0);
+        setSubmitError(data.message || 'The exam could not be submitted. Your answers are preserved; please retry submission.');
       }
     } catch (err) {
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        setCameraStream(null);
-        setCameraActive(false);
-      }
-      const finalObj = {
-        score: exactCorrect,
-        total_marks: totalQCount,
-        percentage: exactPercentage,
-        correct_count: exactCorrect,
-        incorrect_count: exactIncorrect,
-        unanswered_count: exactUnanswered,
-        message: 'Exam evaluated successfully',
-        autoSubmitted: Boolean(effectiveReason),
-        violationReason: effectiveReason
-      };
-      setSubmitResult(finalObj);
-      recordLocalSubmission(finalObj);
-      setCurrentQ(0);
+      setSubmitError(err.message || 'The exam could not be submitted. Your answers are preserved; please check your connection and retry.');
     } finally {
+      submissionInFlightRef.current = false;
       setSubmitting(false);
     }
   };
@@ -1226,40 +1273,26 @@ const Exam = () => {
     handleSubmitExamRef.current = handleSubmitExam;
   }, [handleSubmitExam]);
 
-  // 3. Proctor camera and exam timer
+  // Exam countdown
   useEffect(() => {
-    if (!started || submitResult) return;
+    if (!started || submitResult || !attemptStartedAt) return;
 
-    if (cameraStream && videoRef.current) {
-      attachStream(videoRef.current);
-    }
-
-    const timer = setInterval(() => {
-      // Pause exam clock while proctoring or tab switch warning modal is open so student does not lose test time
-      if (faceMissingAlertRef.current || tabSwitchAlertRef.current) return;
-
-      setTimeLeft(prev => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          handleSubmitExamRef.current?.('Exam time expired (80 minutes).');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [started, submitResult]);
-
-  // Cleanup camera on unmount
-  useEffect(() => {
-    return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = videoRef.current.srcObject.getTracks();
-        tracks.forEach(track => track.stop());
+    const deadline = attemptStartedAt + examDurationSec * 1000;
+    const updateTimeRemaining = () => {
+      const remaining = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      setTimeLeft(remaining);
+      if (remaining === 0) {
+        clearInterval(timer);
+        handleSubmitExamRef.current?.('Exam time expired.');
       }
     };
-  }, []);
+    const timer = setInterval(() => {
+      updateTimeRemaining();
+    }, 1000);
+    updateTimeRemaining();
+
+    return () => clearInterval(timer);
+  }, [started, submitResult, attemptStartedAt, examDurationSec]);
 
   const handleAnswer = (optionIdx) => {
     if (submitResult) return; // Read-only evaluation mode
@@ -1331,14 +1364,22 @@ const Exam = () => {
     if (!submitResult || !evaluatedReviews || evaluatedReviews.length === 0) return;
     // Search forward
     for (let i = currentQ + 1; i < evaluatedReviews.length; i++) {
-      if (!evaluatedReviews[i].is_correct && !evaluatedReviews[i].is_unanswered) {
+      if (
+        evaluatedReviews[i].is_correct === false &&
+        !evaluatedReviews[i].is_unanswered &&
+        evaluatedReviews[i].status !== 'ungradable'
+      ) {
         setCurrentQ(i);
         return;
       }
     }
     // Search from start
     for (let i = 0; i <= currentQ; i++) {
-      if (!evaluatedReviews[i].is_correct && !evaluatedReviews[i].is_unanswered) {
+      if (
+        evaluatedReviews[i].is_correct === false &&
+        !evaluatedReviews[i].is_unanswered &&
+        evaluatedReviews[i].status !== 'ungradable'
+      ) {
         setCurrentQ(i);
         return;
       }
@@ -1417,7 +1458,7 @@ const Exam = () => {
                       fontSize: '0.72rem',
                       padding: '1px 6px',
                       borderRadius: '10px',
-                      background: isActive ? 'rgba(230,95,0,0.15)' : 'rgba(0,0,0,0.04)',
+                      background: isActive ? 'rgba(196, 81, 26, 0.15)' : 'rgba(0,0,0,0.04)',
                       color: isActive ? '#fff' : 'var(--muted)'
                     }}>
                       {count}
@@ -1513,7 +1554,7 @@ const Exam = () => {
                   : subjectName === 'Physics'
                     ? { bg: 'rgba(37,99,235,0.12)', text: '#2563eb', border: 'rgba(37,99,235,0.3)' }
                     : subjectName === 'Chemistry'
-                      ? { bg: 'rgba(230,95,0,0.12)', text: '#E65F00', border: 'rgba(230,95,0,0.3)' }
+                      ? { bg: 'rgba(196, 81, 26, 0.12)', text: '#C4511A', border: 'rgba(196, 81, 26, 0.3)' }
                       : { bg: 'rgba(217,119,6,0.12)', text: '#d97706', border: 'rgba(217,119,6,0.3)' };
 
                 return (
@@ -1596,10 +1637,6 @@ const Exam = () => {
                           <span>Duration:</span>{' '}
                           <strong style={{ color: 'var(--color-primary)' }}>80 Mins</strong>
                         </div>
-                        <div>
-                          <span>Proctoring:</span>{' '}
-                          <strong style={{ color: 'var(--green)' }}>AI Camera</strong>
-                        </div>
                       </div>
                     </div>
 
@@ -1664,7 +1701,7 @@ const Exam = () => {
       
       {started && !submitResult && <div className="exam-topbar" id="examTopbar">
             <div className="exam-topbar-left">
-              <div style={{ background: '#FCFBF8', borderRadius: '6px', padding: '3px 8px' }}>
+              <div style={{ background: '#FFFFFF', borderRadius: '6px', padding: '3px 8px' }}>
                 <BrandLogo size="sm" />
               </div>
             </div>
@@ -1672,7 +1709,7 @@ const Exam = () => {
               <span className="exam-badge set-badge" id="topbarSet">{examName}</span>
               <span className="exam-badge subject-badge" id="topbarSubject">{subject}</span>
               {studentDetails.institutionName && (
-                  <span className="exam-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: '#34d399', fontSize: '0.78rem', fontWeight: 600 }}>
+                  <span className="exam-badge" style={{ background: 'rgba(16, 185, 129, 0.15)', border: '1px solid rgba(16, 185, 129, 0.4)', color: 'var(--color-success-dark)', fontSize: '0.78rem', fontWeight: 600 }}>
                   <InstitutionsIcon size={14} /> {studentDetails.institutionName}
                 </span>
               )}
@@ -1682,50 +1719,29 @@ const Exam = () => {
                   borderRadius: '12px',
                   background: 'rgba(16,185,129,0.18)',
                   border: '1px solid rgba(16,185,129,0.5)',
-                  color: '#34d399',
+                  color: 'var(--color-success-dark)',
                   fontSize: '0.8rem',
                   fontWeight: 800
                 }}>
                    Exam Evaluated
                 </span>
               ) : (
-                (tabViolations === 1 || faceViolations === 1) ? (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    {tabViolations === 1 && (
-                      <span style={{
-                        padding: '4px 10px',
-                        borderRadius: '12px',
-                        background: 'rgba(239,68,68,0.22)',
-                        border: '1px solid rgba(239,68,68,0.6)',
-                        color: '#f87171',
-                        fontSize: '0.75rem',
-                        fontWeight: 800,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}>
-                        <AlertIcon size={14} />
-                        Tab Warning: 1/2
-                      </span>
-                    )}
-                    {faceViolations === 1 && (
-                      <span style={{
-                        padding: '4px 10px',
-                        borderRadius: '12px',
-                        background: 'rgba(234,179,8,0.22)',
-                        border: '1px solid rgba(234,179,8,0.6)',
-                        color: '#facc15',
-                        fontSize: '0.75rem',
-                        fontWeight: 800,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px'
-                      }}>
-                        <AlertIcon size={14} />
-                        Face Warning: 1/2
-                      </span>
-                    )}
-                  </div>
+                tabViolations === 1 ? (
+                  <span style={{
+                    padding: '4px 10px',
+                    borderRadius: '12px',
+                    background: 'rgba(239,68,68,0.22)',
+                    border: '1px solid rgba(239,68,68,0.6)',
+                    color: 'var(--color-error-dark)',
+                    fontSize: '0.75rem',
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px'
+                  }}>
+                    <AlertIcon size={14} />
+                    Tab Warning: 1/2
+                  </span>
                 ) : null
               )}
             </div>
@@ -1756,12 +1772,12 @@ const Exam = () => {
 
       {/* Backend-authoritative exam access block */}
       {examSetId && accessVerified && accessBlockReason && !submitResult && (
-        <div style={{ maxWidth: '700px', margin: '60px auto', padding: '40px 24px', background: 'var(--s1)', border: '1px solid rgba(239, 68, 68, 0.4)', borderRadius: '20px', textAlign: 'center', boxShadow: '0 20px 40px rgba(0,0,0,0.3)' }}>
+        <div style={{ maxWidth: '700px', margin: '60px auto', padding: '40px 24px', background: 'var(--s1)', border: '1px solid rgba(239, 68, 68, 0.4)', borderRadius: '20px', textAlign: 'center', boxShadow: 'var(--shadow-card)' }}>
           <div style={{ width: '70px', height: '70px', borderRadius: '50%', background: 'rgba(239, 68, 68, 0.15)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
             <LockIcon size={30} />
           </div>
           <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: 'var(--text)', marginBottom: '12px' }}>
-            {alreadyCompleted ? 'Exam Already Completed' : 'Exam Not Available'}
+            {alreadyCompleted ? 'Exam Already Completed' : accessBlockTitle || 'Exam Not Available'}
           </h2>
           <p style={{ color: 'var(--muted)', fontSize: '0.95rem', lineHeight: 1.6, maxWidth: '520px', margin: '0 auto 28px' }}>
             {accessBlockReason}
@@ -1775,6 +1791,41 @@ const Exam = () => {
             ← Return to Available Exams
           </button>
         </div>
+      )}
+
+      {submitResult && questions.length === 0 && (
+        <section
+          aria-label="Saved exam result"
+          style={{
+            maxWidth: '900px',
+            margin: '36px auto',
+            padding: '24px',
+            background: 'var(--s1)',
+            border: '1px solid var(--border)',
+            borderRadius: '16px',
+            boxShadow: 'var(--shadow-card)',
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
+            <div>
+              <h2 style={{ margin: '0 0 8px', color: 'var(--text)' }}>{examName} — Saved Result</h2>
+              <p style={{ margin: 0, color: 'var(--muted)' }}>
+                Score: {submitResult.score ?? submitResult.ai_analysis?.summary?.earned ?? submitResult.ai_analysis?.summary?.score ?? '—'}
+                {' / '}
+                {submitResult.total_marks ?? submitResult.ai_analysis?.summary?.total_marks ?? submitResult.ai_analysis?.summary?.total ?? '—'}
+                {' ('}
+                {submitResult.percentage ?? submitResult.ai_analysis?.summary?.percentage ?? submitResult.submission?.score_pct ?? '—'}%
+                {')'}
+              </p>
+            </div>
+            <button type="button" className="btn-outline" onClick={() => navigate('/dashboard')}>
+              Dashboard
+            </button>
+          </div>
+          <div role="status" style={{ marginTop: '18px', padding: '14px', background: 'var(--color-soft-orange)', borderRadius: '10px', color: 'var(--text)' }}>
+            Your submission is confirmed, but question-level review data is unavailable for this attempt.
+          </div>
+        </section>
       )}
 
       {/* Entry Modal / Pre-Exam Screen */}
@@ -1813,6 +1864,15 @@ const Exam = () => {
                 <div style={{ padding: '20px', background: 'rgba(239,68,68,0.08)', border: '1px solid var(--red)', borderRadius: '12px', color: 'var(--red)', marginBottom: '16px', textAlign: 'center' }}>
                   <p style={{ fontWeight: 600, fontSize: '0.95rem', margin: '0 0 12px 0' }}>{loadError}</p>
                   <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className="btn-primary small"
+                      style={{ padding: '8px 16px', fontSize: '0.85rem' }}
+                      onClick={handleRetryQuestionLoad}
+                      disabled={loadingQuestions}
+                    >
+                      {loadingQuestions ? 'Retrying…' : 'Retry Loading Questions'}
+                    </button>
                     <button type="button" className="btn-outline small" style={{ padding: '8px 16px', fontSize: '0.85rem' }} onClick={handleBackToExamSelection}>
                       Return to My Exams
                     </button>
@@ -1831,472 +1891,40 @@ const Exam = () => {
                     </div>
                   </div>
 
-                  {/* Mandatory Proctoring Camera Box with Real-Time Face Verification */}
-                  <div style={{
-                    background: "var(--s2)",
-                    border: `1.5px solid ${(cameraActive && faceDetected) ? "rgba(16,185,129,0.5)" : "rgba(239,68,68,0.5)"}`,
-                    borderRadius: "12px",
-                    padding: "14px",
-                    marginBottom: "14px"
-                  }}>
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "10px", flexWrap: "wrap", gap: "6px" }}>
-                      <span style={{ fontSize: "0.86rem", fontWeight: 700, color: "var(--text)", display: "flex", alignItems: "center", gap: "6px" }}>
-                        <CameraIcon size={16} /> Web Camera Verification
-                      </span>
-                      <span style={{
-                        fontSize: "0.75rem",
-                        fontWeight: 700,
-                        padding: "3px 10px",
-                        borderRadius: "12px",
-                        background: (!cameraActive || !faceDetected) ? "rgba(239,68,68,0.15)" : "rgba(16,185,129,0.15)",
-                        color: (!cameraActive || !faceDetected) ? "var(--red-l, #f87171)" : "var(--green)"
-                      }}>
-                        {!cameraActive 
-                          ? "● Camera Offline" 
-                          : faceDetected 
-                            ? "● Face Verified & Live" 
-                            : "● No Face Visible (Camera Off)"}
-                      </span>
-                    </div>
-
-                    <div style={{
-                      width: "100%",
-                      height: "170px",
-                      background: "#080a10",
-                      borderRadius: "8px",
-                      overflow: "hidden",
-                      position: "relative",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      marginBottom: "10px",
-                      border: (cameraActive && faceDetected) ? "1.5px solid rgba(16,185,129,0.7)" : "1.5px solid rgba(239,68,68,0.5)"
-                    }}>
-                      <video
-                        ref={(el) => {
-                          videoPreviewRef.current = el;
-                          attachStream(el);
-                        }}
-                        autoPlay
-                        muted
-                        playsInline
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          transform: "scaleX(-1)",
-                          display: cameraActive ? "block" : "none"
-                        }}
-                      />
-
-                      {/* Face Alignment Oval Guide */}
-                      {cameraActive && (
-                        <div style={{
-                          position: "absolute",
-                          top: "50%",
-                          left: "50%",
-                          transform: "translate(-50%, -50%)",
-                          width: "100px",
-                          height: "125px",
-                          border: faceDetected ? "2px solid rgba(16, 185, 129, 0.85)" : "2px dashed rgba(239, 68, 68, 0.75)",
-                          boxShadow: faceDetected ? "0 0 15px rgba(16, 185, 129, 0.4)" : "none",
-                          borderRadius: "50%",
-                          pointerEvents: "none",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          transition: "all 0.3s ease"
-                        }}>
-                          <span style={{
-                            fontSize: "0.65rem",
-                            fontWeight: 700,
-                            color: faceDetected ? "#10b981" : "#f87171",
-                            background: "rgba(0,0,0,0.65)",
-                            padding: "2px 6px",
-                            borderRadius: "4px"
-                          }}>
-                            {faceDetected ? " Face In View" : "Align Face"}
-                          </span>
-                        </div>
-                      )}
-
-                      {/* Verification Status Badge Overlay */}
-                      {cameraActive && (
-                        <div style={{
-                          position: "absolute",
-                          bottom: "8px",
-                          right: "8px",
-                          background: faceDetected ? "rgba(16, 185, 129, 0.9)" : "rgba(239, 68, 68, 0.9)",
-                          color: "#fff",
-                          fontSize: "0.72rem",
-                          fontWeight: "700",
-                          padding: "3px 8px",
-                          borderRadius: "4px"
-                        }}>
-                          {faceDetected ? ` Face Verified (${faceConfidence}%)` : "Blocked Face Not Detected"}
-                        </div>
-                      )}
-
-                      {!cameraActive && (
-                        <div style={{ color: "var(--muted)", textAlign: "center", padding: "16px" }}>
-                          <div style={{ marginBottom: "6px", color: 'var(--color-primary)' }}><CameraIcon size={36} /></div>
-                          <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--red-l)" }}>Camera is OFF</div>
-                          <div style={{ fontSize: "0.8rem", color: "var(--muted)", marginTop: "4px", maxWidth: "340px", lineHeight: "1.4" }}>
-                            Webcam proctoring is mandatory. You cannot take the test without turning on your camera.
-                          </div>
-                          <button
-                            type="button"
-                            className="btn-primary"
-                            onClick={startCamera}
-                            disabled={checkingCamera}
-                            style={{
-                              marginTop: "12px",
-                              padding: "8px 20px",
-                              fontSize: "0.85rem",
-                              fontWeight: 700,
-                              background: "var(--color-primary)"
-                            }}
-                          >
-                            {checkingCamera ? "Requesting Camera..." : <><CameraIcon size={16} /> Turn On Camera</>}
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Camera Off / Face Not Detected Warning */}
-                    {cameraActive && !faceDetected && (
-                      <div style={{
-                        padding: "10px 14px",
-                        background: "rgba(239,68,68,0.12)",
-                        border: "1px solid rgba(239,68,68,0.35)",
-                        borderRadius: "8px",
-                        color: "var(--red-l, #f87171)",
-                        fontSize: "0.82rem",
-                        marginBottom: "10px",
-                        lineHeight: "1.5",
-                        textAlign: "left"
-                      }}>
-                        <div style={{ fontWeight: 700, display: "flex", alignItems: "center", gap: "6px" }}>
-                          <span>Blocked</span> Student Face Not Detected
-                        </div>
-                        <div style={{ marginTop: "4px", color: "var(--text)" }}>
-                          {faceStatus}. Your camera appears to be covered or turned off. You cannot begin the test without your face clearly visible on screen.
-                        </div>
-                        <div style={{ marginTop: "6px", fontSize: "0.76rem", color: "var(--muted)" }}>
-                          <strong>How to fix:</strong> Check your laptop's physical webcam privacy slider or switch, or allow camera access in Windows Settings.
-                        </div>
-                      </div>
-                    )}
-
-                    {cameraError && (
-                      <div style={{
-                        padding: "8px 12px",
-                        background: "rgba(239,68,68,0.1)",
-                        border: "1px solid var(--red)",
-                        borderRadius: "6px",
-                        color: "var(--red)",
-                        fontSize: "0.8rem",
-                        marginBottom: "10px",
-                        textAlign: "left"
-                      }}>
-                        Warning  {cameraError}
-                      </div>
-                    )}
-
-                    {!cameraActive && (
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={startCamera}
-                        disabled={checkingCamera}
-                        style={{
-                          width: "100%",
-                          justifyContent: "center",
-                          padding: "10px",
-                          fontSize: "0.88rem",
-                          background: "linear-gradient(135deg, #E65F00, #B34A00)",
-                          fontWeight: 700
-                        }}
-                      >
-                        {checkingCamera ? "Requesting Camera..." : <><CameraIcon size={16} /> Turn On Camera to Unlock Exam</>}
-                      </button>
-                    )}
-                  </div>
-
                   <div className="exam-info-box" style={{ marginBottom: '16px' }}>
                     <div className="info-row"><span><BooksIcon size={16} /> Subject:</span><span>{subject}</span></div>
                     <div className="info-row"><span><QuestionsIcon size={16} /> Questions:</span><span>{loadingQuestions ? 'Loading...' : `${questions.length} Live Questions`}</span></div>
-                    <div className="info-row"><span>Time Limit:</span><span>80 minutes</span></div>
+                    <div className="info-row"><span>Time Limit:</span><span>{Math.ceil(examDurationSec / 60)} minutes</span></div>
                   </div>
+
+                  {attemptPersistenceWarning && (
+                    <div role="alert" style={{ padding: '12px 14px', marginBottom: '14px', borderRadius: '10px', background: 'var(--color-error-light)', color: 'var(--color-error-dark)' }}>
+                      {attemptPersistenceWarning}
+                    </div>
+                  )}
 
                   <button 
                     className="btn-generate" 
-                    onClick={() => {
-                      if (!cameraActive) {
-                        alert("Camera is mandatory! You must turn on your webcam to take this exam.");
-                        return;
-                      }
-                      if (!faceDetected) {
-                        alert("Student face not detected! Your camera is covered or turned off. Uncover your camera and position your face in the center of the frame before you can begin the exam.");
-                        return;
-                      }
-                      setStarted(true);
-                    }} 
-                    disabled={loadingQuestions || questions.length === 0 || !cameraActive || !faceDetected}
+                    onClick={handleBeginExam}
+                    disabled={loadingQuestions || questions.length === 0}
                     style={{ 
                       width: '100%', 
                       justifyContent: 'center',
-                      opacity: (!cameraActive || !faceDetected || loadingQuestions || questions.length === 0) ? 0.45 : 1,
-                      cursor: (!cameraActive || !faceDetected || loadingQuestions || questions.length === 0) ? 'not-allowed' : 'pointer',
-                      background: (cameraActive && faceDetected) ? 'var(--color-primary)' : '#27272a',
-                      border: (!cameraActive || !faceDetected) ? '1px solid rgba(239,68,68,0.5)' : 'none',
-                      color: (!cameraActive || !faceDetected) ? 'var(--red-l, #f87171)' : '#ffffff'
+                      opacity: (loadingQuestions || questions.length === 0) ? 0.45 : 1,
+                      cursor: (loadingQuestions || questions.length === 0) ? 'not-allowed' : 'pointer',
+                      background: 'var(--color-primary)',
+                      border: 'none',
+                      color: '#ffffff'
                     }}
                   >
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                     {loadingQuestions 
                       ? 'Loading Questions...' 
-                      : !cameraActive 
-                        ? 'Blocked Turn On Camera to Unlock Exam'
-                        : !faceDetected
-                          ? 'Blocked Student Face Must Be Visible to Begin Exam'
-                          : 'Begin Exam →'}
+                      : 'Begin Exam →'}
                   </button>
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {/* Mid-Exam Proctoring Violation Modal (2-Strike System) */}
-      {started && (!cameraActive || faceMissingAlert) && !submitResult && (
-        <div className="overlay" style={{ display: 'flex', zIndex: 99999, background: 'rgba(0,0,0,0.94)' }}>
-          <div className="entry-modal" style={{
-            maxWidth: '500px',
-            width: '92%',
-            textAlign: 'center',
-            border: faceViolations >= 2 ? '2.5px solid var(--red)' : '2px solid #eab308',
-            boxShadow: faceViolations >= 2 ? '0 0 30px rgba(239,68,68,0.4)' : '0 0 25px rgba(234,179,8,0.3)',
-            borderRadius: '16px',
-            padding: '28px 22px'
-          }}>
-            {/* Header Badge */}
-            <div style={{ marginBottom: '12px' }}>
-              <span style={{
-                fontSize: '0.82rem',
-                fontWeight: 800,
-                letterSpacing: '0.5px',
-                padding: '4px 14px',
-                borderRadius: '20px',
-                background: faceViolations >= 2 ? 'rgba(239,68,68,0.22)' : 'rgba(234,179,8,0.2)',
-                border: faceViolations >= 2 ? '1px solid rgba(239,68,68,0.6)' : '1px solid rgba(234,179,8,0.6)',
-                color: faceViolations >= 2 ? '#f87171' : '#facc15',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px'
-              }}>
-                {faceViolations >= 2 ? (
-                  <>
-                    <SirenIcon size={20} style={{ color: '#f87171' }} />
-                    PROCTORING VIOLATION (2 OF 2)
-                  </>
-                ) : (
-                  <>
-                    <AlertIcon size={20} style={{ color: '#facc15' }} />
-                    PROCTORING WARNING 1 OF 2
-                  </>
-                )}
-              </span>
-            </div>
-
-            <div style={{ marginBottom: '8px' }}>
-              {faceViolations >= 2 ? (
-                <SirenIcon size={40} style={{ color: '#f87171' }} />
-              ) : (
-                <AlertIcon size={40} style={{ color: '#facc15' }} />
-              )}
-            </div>
-
-            <h2 style={{
-              color: faceViolations >= 2 ? 'var(--red)' : '#facc15',
-              marginBottom: '10px',
-              fontSize: '1.45rem',
-              fontWeight: 800
-            }}>
-              {faceViolations >= 2 ? 'Test Automatically Submitted!' : 'Student Face Not Recognized!'}
-            </h2>
-
-            {/* Crucial Required Warning Callout */}
-            {faceViolations < 2 ? (
-              <div style={{
-                background: 'rgba(234,179,8,0.14)',
-                border: '1.5px solid rgba(234,179,8,0.5)',
-                borderRadius: '10px',
-                padding: '14px 16px',
-                marginBottom: '14px',
-                color: '#fef08a',
-                fontSize: '0.92rem',
-                lineHeight: '1.5',
-                textAlign: 'center',
-                fontWeight: 700
-              }}>
-                Warning  <strong>CRITICAL WARNING:</strong> If your face is not recognized again, the test will automatically be cancelled and submitted!
-              </div>
-            ) : (
-              <div style={{
-                background: 'rgba(239,68,68,0.2)',
-                border: '2px solid rgba(239,68,68,0.6)',
-                borderRadius: '10px',
-                padding: '16px',
-                marginBottom: '14px',
-                color: '#fca5a5',
-                fontSize: '0.95rem',
-                lineHeight: '1.5',
-                textAlign: 'center',
-                fontWeight: 700
-              }}>
-                Blocked Your face was not recognized for the second time. Per KCET proctoring regulations, your test has been automatically cancelled and submitted.
-              </div>
-            )}
-
-            <p style={{ color: 'var(--text)', marginBottom: '12px', fontSize: '0.88rem', lineHeight: '1.5' }}>
-              {!cameraActive
-                ? 'Your camera feed was interrupted or turned off. Video proctoring is mandatory for the entire examination.'
-                : faceViolations >= 2
-                  ? 'Submitting your current responses and generating diagnostic evaluation...'
-                  : `${faceStatus}. Your face must remain visible to the proctoring camera at all times.`}
-            </p>
-
-            {/* Countdown Display for Strike 1 */}
-            {faceViolations < 2 && (
-              <div style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 14px',
-                borderRadius: '20px',
-                background: 'rgba(239,68,68,0.18)',
-                border: '1px solid rgba(239,68,68,0.45)',
-                color: '#f87171',
-                fontSize: '0.84rem',
-                fontWeight: 700,
-                marginBottom: '14px'
-              }}>
-                ⏱ Re-align face within: <strong>{realignCountdown}s</strong> (or exam will auto-submit)
-              </div>
-            )}
-
-            {/* Video Box with Oval */}
-            <div style={{
-              width: "100%",
-              height: "170px",
-              background: "#080a10",
-              borderRadius: "8px",
-              overflow: "hidden",
-              position: "relative",
-              marginBottom: "14px",
-              border: faceDetected ? "2px solid #10b981" : faceViolations >= 2 ? "2px solid var(--red)" : "2px solid #eab308"
-            }}>
-              <video
-                ref={(el) => {
-                  videoAlertRef.current = el;
-                  attachStream(el);
-                }}
-                autoPlay
-                muted
-                playsInline
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  transform: "scaleX(-1)",
-                  display: cameraActive ? "block" : "none"
-                }}
-              />
-              <div style={{
-                position: "absolute",
-                top: "50%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                width: "95px",
-                height: "120px",
-                border: faceDetected ? "2.5px solid #10b981" : faceViolations >= 2 ? "2px dashed #ef4444" : "2px dashed #eab308",
-                boxShadow: faceDetected ? "0 0 16px rgba(16,185,129,0.45)" : "none",
-                borderRadius: "50%",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                pointerEvents: "none",
-                background: faceDetected ? "rgba(16,185,129,0.12)" : "rgba(0,0,0,0.3)"
-              }}>
-                <span style={{
-                  fontSize: "0.68rem",
-                  fontWeight: 800,
-                  color: faceDetected ? "#10b981" : faceViolations >= 2 ? "#f87171" : "#facc15",
-                  background: "rgba(0,0,0,0.85)",
-                  padding: "3px 8px",
-                  borderRadius: "4px"
-                }}>
-                  {faceDetected ? ` Face In View (${faceConfidence}%)` : "Align Face"}
-                </span>
-              </div>
-            </div>
-
-            {!cameraActive ? (
-              <button 
-                className="btn-primary" 
-                onClick={startCamera} 
-                disabled={checkingCamera}
-                style={{ width: '100%', justifyContent: 'center', padding: '12px', fontSize: '0.95rem', fontWeight: 700 }}
-              >
-                {checkingCamera ? 'Connecting Camera...' : <><CameraIcon size={16} /> Turn On Camera to Resume Exam</>}
-              </button>
-            ) : faceViolations < 2 ? (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={handleResumeExam}
-                  disabled={!faceDetected}
-                  style={{
-                    width: '100%',
-                    justifyContent: 'center',
-                    padding: '13px',
-                    fontSize: '1rem',
-                    fontWeight: 800,
-                    background: faceDetected ? '#10b981' : 'rgba(255,255,255,0.08)',
-                    color: faceDetected ? '#ffffff' : 'var(--muted)',
-                    border: faceDetected ? '1px solid #10b981' : '1px solid var(--border)',
-                    cursor: faceDetected ? 'pointer' : 'not-allowed',
-                    boxShadow: faceDetected ? '0 0 20px rgba(16,185,129,0.45)' : 'none',
-                    transition: 'all 0.2s ease',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px'
-                  }}
-                >
-                  {faceDetected ? (
-                    <>
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                       Face Verified — Click to Resume Exam
-                    </>
-                  ) : (
-                    '⏳ Position Face Inside Oval to Resume'
-                  )}
-                </button>
-                <div style={{ fontSize: '0.82rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.03)', padding: '8px 12px', borderRadius: '6px' }}>
-                  Center your face in the oval or open your camera shutter. Once the green checkmark appears, click Resume (or hold position for 2 seconds to auto-resume).
-                </div>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', color: 'var(--red-l)', fontSize: '0.9rem', fontWeight: 700 }}>
-                <span className="spinner" style={{ width: '16px', height: '16px', border: '2px solid rgba(239,68,68,0.3)', borderTopColor: '#ef4444', borderRadius: '50%', display: 'inline-block', animation: 'spin 0.8s linear infinite' }}></span>
-                Submitting Exam Responses...
-              </div>
-            )}
           </div>
         </div>
       )}
@@ -2431,7 +2059,7 @@ const Exam = () => {
                   padding: '12px',
                   fontSize: '0.96rem',
                   fontWeight: 800,
-                  background: 'linear-gradient(135deg, #E65F00, #B34A00)',
+                  background: 'linear-gradient(135deg, #C4511A, #8F340A)',
                   cursor: 'pointer'
                 }}
               >
@@ -2451,7 +2079,7 @@ const Exam = () => {
       {started && questions.length > 0 && (
         <div className={`exam-layout ${submitResult ? 'evaluation-mode' : ''} ${started && !submitResult ? 'secure-anti-cheat' : ''}`}>
           <aside className="exam-sidebar">
-            {submitResult ? (
+            {submitResult && (
               <div style={{
                 marginBottom: "15px",
                 borderRadius: "10px",
@@ -2464,64 +2092,11 @@ const Exam = () => {
                   Marks Awarded
                 </div>
                 <div style={{ fontSize: "1.8rem", fontWeight: 900, color: (evalSummary?.percentage ?? 0) >= 50 ? "#28724A" : "#8A5A00", margin: "4px 0" }}>
-                  {evalSummary?.score ?? 0} <span style={{ fontSize: "0.95rem", color: "var(--muted, #9ca3af)", fontWeight: 500 }}>/ {evalSummary?.total ?? questions.length}</span>
+                  {evalSummary?.score ?? '—'} <span style={{ fontSize: "0.95rem", color: "var(--muted, #9ca3af)", fontWeight: 500 }}>/ {evalSummary?.total ?? '—'}</span>
                 </div>
-                <div style={{ fontSize: "0.82rem", color: "#1A365D", fontWeight: 700 }}>
-                  {evalSummary?.percentage ?? 0}% Marks ({evalSummary?.correctCount ?? 0} Correct)
+                <div style={{ fontSize: "0.82rem", color: "#15151D", fontWeight: 700 }}>
+                  {evalSummary?.percentage ?? '—'}% Marks ({evalSummary?.correctCount ?? '—'} Correct)
                 </div>
-              </div>
-            ) : (
-              <div id="proctorContainer" style={{
-                marginBottom: "15px",
-                borderRadius: "8px",
-                overflow: "hidden",
-                background: "#000",
-                border: (cameraActive && faceDetected)
-                  ? (faceViolations === 1 ? "1.5px solid rgba(234,179,8,0.7)" : "1.5px solid rgba(16,185,129,0.6)")
-                  : "1.5px solid rgba(239,68,68,0.7)",
-                aspectRatio: "4/3",
-                maxHeight: "150px",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                position: "relative"
-              }}>
-                <video
-                  ref={(el) => {
-                    videoRef.current = el;
-                    attachStream(el);
-                  }}
-                  autoPlay
-                  muted
-                  playsInline
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transform: "scaleX(-1)" }}
-                />
-                <div style={{
-                  position: "absolute",
-                  top: "6px",
-                  left: "6px",
-                  fontSize: "0.65rem",
-                  fontWeight: 800,
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                  background: faceViolations === 0 ? "rgba(16,185,129,0.85)" : faceViolations === 1 ? "rgba(234,179,8,0.9)" : "rgba(239,68,68,0.9)",
-                  color: faceViolations === 1 ? "#000" : "#fff"
-                }}>
-                  {faceViolations === 0 ? "Strikes: 0/2" : `Strikes: ${faceViolations}/2`}
-                </div>
-                <span style={{
-                  position: "absolute",
-                  bottom: "6px",
-                  right: "6px",
-                  fontSize: "0.68rem",
-                  fontWeight: 700,
-                  padding: "2px 6px",
-                  borderRadius: "4px",
-                  background: (cameraActive && faceDetected) ? "rgba(16,185,129,0.9)" : "rgba(239,68,68,0.9)",
-                  color: "#fff"
-                }}>
-                  {(cameraActive && faceDetected) ? "● Face Verified" : "● Face Missing"}
-                </span>
               </div>
             )}
 
@@ -2533,9 +2108,9 @@ const Exam = () => {
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '4px', marginBottom: '10px' }}>
                 {[
                   { id: 'all', label: `All (${questions.length})` },
-                  { id: 'incorrect', label: `Wrong (${evalSummary?.incorrectCount ?? 0})` },
-                  { id: 'correct', label: ` Right (${evalSummary?.correctCount ?? 0})` },
-                  { id: 'skipped', label: `Skip (${evalSummary?.unansCount ?? 0})` }
+                  { id: 'incorrect', label: `Wrong (${evalSummary?.incorrectCount ?? '—'})` },
+                  { id: 'correct', label: ` Right (${evalSummary?.correctCount ?? '—'})` },
+                  { id: 'skipped', label: `Skip (${evalSummary?.unansCount ?? '—'})` }
                 ].map(tab => (
                   <button
                     key={tab.id}
@@ -2547,7 +2122,7 @@ const Exam = () => {
                       fontWeight: 700,
                       borderRadius: '6px',
                       border: 'none',
-                      background: navFilter === tab.id ? 'var(--color-primary, #E65F00)' : 'var(--s2, #1a1d26)',
+                      background: navFilter === tab.id ? 'var(--color-primary)' : 'var(--s2)',
                       color: navFilter === tab.id ? '#fff' : 'var(--muted, #9ca3af)',
                       cursor: 'pointer',
                       textAlign: 'center'
@@ -2567,7 +2142,9 @@ const Exam = () => {
                   ? Boolean(rev?.is_unanswered) 
                   : (!isAnswered && (skipped instanceof Set ? skipped.has(i) : Boolean(skipped?.[i])));
                 const isCorrect = submitResult ? Boolean(rev?.is_correct) : false;
-                const isIncorrect = submitResult ? (!isCorrect && !isSkipped) : false;
+                const isIncorrect = submitResult
+                  ? Boolean(rev && !isCorrect && !isSkipped && rev.status !== 'ungradable')
+                  : false;
                 const isCurrent = i === currentQ;
 
                 if (submitResult) {
@@ -2602,8 +2179,8 @@ const Exam = () => {
                         isSkipped ? { background: '#fef08a', borderColor: '#eab308', color: '#854d0e', fontWeight: 800 } : {}
                       )),
                       ...(isCurrent ? { 
-                        boxShadow: '0 0 0 3px #FBE1CA',
-                        ...((!submitResult && !isAnswered && !isSkipped) ? { background: '#FFF0E3', borderColor: '#FBE1CA', color: '#E65F00', fontWeight: 800 } : {})
+                        boxShadow: '0 0 0 3px #EFCDBD',
+                        ...((!submitResult && !isAnswered && !isSkipped) ? { background: '#F9ECE5', borderColor: '#EFCDBD', color: '#C4511A', fontWeight: 800 } : {})
                       } : {})
                     }}
                   >
@@ -2640,7 +2217,7 @@ const Exam = () => {
                     Skipped
                   </div>
                   <div className="legend-row">
-                    <span className="legend-box current" style={{ background: '#FBE1CA', border: '1.5px solid #E65F00' }}></span>
+                    <span className="legend-box current" style={{ background: '#EFCDBD', border: '1.5px solid #C4511A' }}></span>
                     Current
                   </div>
                 </>
@@ -2667,6 +2244,27 @@ const Exam = () => {
           </aside>
 
           <div className="exam-content">
+            {submitError && !submitResult && (
+              <div role="alert" style={{ padding: '14px 16px', marginBottom: '16px', borderRadius: '10px', background: 'var(--color-error-light)', border: '1px solid rgba(220,38,38,0.28)', color: 'var(--color-error-dark)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+                <span>{submitError}</span>
+                <button type="button" className="btn-outline small" onClick={() => handleSubmitExam()} disabled={submitting}>
+                  {submitting ? 'Retrying…' : 'Retry Submission'}
+                </button>
+              </div>
+            )}
+
+            {attemptPersistenceWarning && started && !submitResult && (
+              <div role="alert" style={{ padding: '12px 14px', marginBottom: '16px', borderRadius: '10px', background: 'var(--color-soft-orange)', border: '1px solid var(--color-light-orange)', color: 'var(--text)' }}>
+                {attemptPersistenceWarning}
+              </div>
+            )}
+
+            {submitResult && evaluatedReviews.length === 0 && (
+              <div role="status" style={{ padding: '14px 16px', marginBottom: '16px', borderRadius: '10px', background: 'var(--color-soft-orange)', border: '1px solid var(--color-light-orange)', color: 'var(--text)' }}>
+                The saved score is available, but question-level review data was not returned for this submission.
+              </div>
+            )}
+
             {submitResult && (
               <div style={{
                 background: 'var(--color-soft-orange)',
@@ -2683,7 +2281,7 @@ const Exam = () => {
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                     <AIIcon size={22} />
-                    <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#1A365D' }}>
+                    <span style={{ fontSize: '1.15rem', fontWeight: 800, color: '#15151D' }}>
                       {evalSummary ? 'KCET Examination Evaluated' : 'Exam Submitted'}
                     </span>
                     {evalSummary && <span style={{
@@ -2695,7 +2293,7 @@ const Exam = () => {
                       color: (evalSummary?.percentage ?? 0) >= 50 ? '#28724A' : '#A33B32',
                       border: `1px solid ${(evalSummary?.percentage ?? 0) >= 50 ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)'}`
                     }}>
-                      Total Marks: {evalSummary?.score ?? 0} / {evalSummary?.total ?? questions.length} ({evalSummary?.percentage ?? 0}%)
+                      Total Marks: {evalSummary?.score ?? '—'} / {evalSummary?.total ?? '—'} ({evalSummary?.percentage ?? '—'}%)
                     </span>}
                   </div>
                   {evalSummary ? <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '0.86rem', marginTop: '6px' }}>
@@ -2709,6 +2307,22 @@ const Exam = () => {
                       {evalSummary.unansCount ?? '—'} Skipped
                     </span>
                   </div> : <p style={{ margin: '6px 0 0', color: 'var(--muted)' }}>Your attempt was submitted. The result is not available yet.</p>}
+                  {evalSummary && <div style={{ display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '0.82rem', marginTop: '6px', color: 'var(--muted)' }}>
+                    <span>Total questions: {submitResult.total_questions ?? '—'}</span>
+                    <span>
+                      Time taken: {submitResult.time_taken_sec !== null &&
+                      submitResult.time_taken_sec !== undefined &&
+                      String(submitResult.time_taken_sec).trim() !== '' &&
+                      Number.isFinite(Number(submitResult.time_taken_sec))
+                        ? formatTime(Number(submitResult.time_taken_sec))
+                        : 'Unavailable'}
+                    </span>
+                    <span>
+                      Submitted: {formatSubmissionTimestamp(
+                        submitResult.submitted_at ?? submitResult.submission?.submitted_at
+                      )}
+                    </span>
+                  </div>}
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -2744,6 +2358,7 @@ const Exam = () => {
               const currRev = submitResult ? evaluatedReviews[currentQ] : null;
               const isRevCorrect = currRev ? currRev.is_correct : false;
               const isRevSkipped = currRev ? currRev.is_unanswered : false;
+              const isRevUngradable = currRev?.status === 'ungradable';
 
               return (
                 <div className={`question-panel ${started && !submitResult ? 'secure-anti-cheat' : ''}`}>
@@ -2769,6 +2384,18 @@ const Exam = () => {
                             gap: '4px'
                           }}>
                              Correct (+1 Mark)
+                          </span>
+                        ) : isRevUngradable ? (
+                          <span style={{
+                            background: '#f1f5f9',
+                            border: '1.5px solid #94a3b8',
+                            color: '#52525B',
+                            fontWeight: 800,
+                            padding: '4px 12px',
+                            borderRadius: '16px',
+                            fontSize: '0.82rem',
+                          }}>
+                            Result unavailable
                           </span>
                         ) : !isRevSkipped ? (
                           <span style={{
@@ -2814,15 +2441,13 @@ const Exam = () => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                       {questions[currentQ].options.map((opt, idx) => {
                         if (submitResult) {
-                          const targetCorrIdx = (currRev?.correct_option_index !== undefined && currRev?.correct_option_index !== null)
-                            ? currRev.correct_option_index
-                            : 0;
-                          const isCorrectChoice = idx === targetCorrIdx;
+                          const hasCorrectOption = Number.isInteger(currRev?.correct_option_index);
+                          const isCorrectChoice = hasCorrectOption && idx === currRev.correct_option_index;
                           const isStudentChoice = (currRev?.student_option_index !== undefined && currRev?.student_option_index !== null)
                             ? (idx === currRev.student_option_index)
                             : (answers[currentQ] === idx);
 
-                          let optBorder = 'rgba(255,255,255,0.08)';
+                          let optBorder = 'var(--color-border)';
                           let optBg = 'var(--s2)';
                           let optTextColor = 'var(--text)';
                           let tag = null;
@@ -2845,7 +2470,7 @@ const Exam = () => {
                                 {isStudentChoice ? " Your Answer (Correct +1 Mark)" : " Correct Answer"}
                               </span>
                             );
-                          } else if (isStudentChoice) {
+                          } else if (isStudentChoice && hasCorrectOption) {
                             optBorder = '#ef4444';
                             optBg = 'rgba(239,68,68,0.12)';
                             optTextColor = '#A33B32';
@@ -2923,7 +2548,7 @@ const Exam = () => {
                               cursor: 'pointer',
                               textAlign: 'left',
                               transition: 'all 0.2s',
-                              boxShadow: isSelected ? '0 0 0 3px rgba(230,95,0,0.18)' : 'none'
+                              boxShadow: isSelected ? '0 0 0 3px rgba(196, 81, 26, 0.18)' : 'none'
                             }}
                           >
                             <span style={{
@@ -2951,7 +2576,7 @@ const Exam = () => {
                   </div>
 
                   {/* Evaluation Mode: Pedagogical Solution Card */}
-                  {submitResult && (
+                  {submitResult && (currRev?.explanation || currRev?.ai_insight) && (
                     <div style={{
                       marginTop: '22px',
                       background: 'var(--color-soft-orange)',
@@ -2961,15 +2586,15 @@ const Exam = () => {
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
                         <AIIcon size={18} />
-                        <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--color-primary, #E65F00)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <span style={{ fontSize: '0.92rem', fontWeight: 800, color: 'var(--color-primary, #C4511A)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                           Verified Solution & Conceptual Rationale
                         </span>
                       </div>
                       <div style={{ fontSize: '0.96rem', color: 'var(--text, #f3f4f6)', lineHeight: '1.65', marginBottom: currRev?.ai_insight ? '10px' : '0' }}>
-                        {currRev?.explanation || questions[currentQ].explanation || "Derived directly from KCET syllabus textbook principles and standard formulas."}
+                        {currRev?.explanation}
                       </div>
                       {currRev?.ai_insight && (
-                        <div style={{ fontSize: '0.85rem', color: 'var(--muted, #64748b)', borderTop: '1px solid var(--color-light-orange)', paddingTop: '8px', marginTop: '8px' }}>
+                        <div style={{ fontSize: '0.85rem', color: 'var(--muted, #52525B)', borderTop: '1px solid var(--color-light-orange)', paddingTop: '8px', marginTop: '8px' }}>
                           <strong style={{ color: 'var(--color-primary)' }}>Examiner Note:</strong> {currRev.ai_insight}
                         </div>
                       )}
@@ -2995,7 +2620,7 @@ const Exam = () => {
                       onClick={handleNextMistake}
                       style={{
                         borderColor: 'rgba(239,68,68,0.6)',
-                        color: '#f87171',
+                        color: 'var(--color-error-dark)',
                         background: 'rgba(239,68,68,0.1)',
                         fontWeight: 700,
                         fontSize: '0.82rem',
@@ -3051,7 +2676,7 @@ const Exam = () => {
             }}
           >
             {/* Modal Header */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '20px', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', borderBottom: '1px solid var(--color-border)', paddingBottom: '20px', marginBottom: '24px' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
                   <AIIcon size={28} />
@@ -3073,7 +2698,7 @@ const Exam = () => {
               </button>
             </div>
 
-            {/* Proctoring Violation Notice Banner */}
+            {/* Security Violation Notice Banner */}
             {submitResult.autoSubmitted && (
               <div style={{
                 padding: '16px 20px',
@@ -3089,10 +2714,10 @@ const Exam = () => {
                 <span style={{ fontSize: '2.2rem' }}>Blocked</span>
                 <div>
                   <div style={{ fontWeight: 800, color: 'var(--red-l, #f87171)', fontSize: '1.02rem' }}>
-                    Exam Automatically Submitted (Proctoring Violation)
+                    Exam Automatically Submitted (Security Violation)
                   </div>
                   <div style={{ fontSize: '0.86rem', color: 'var(--text)', marginTop: '4px', lineHeight: '1.4' }}>
-                    {submitResult.violationReason || 'Your test was automatically submitted because your face was not recognized for the second time during the exam.'}
+                    {submitResult.violationReason || 'Your exam was automatically submitted due to a security violation.'}
                   </div>
                 </div>
               </div>
@@ -3124,11 +2749,11 @@ const Exam = () => {
                     marginTop: '6px',
                     padding: '6px 14px',
                     borderRadius: '20px',
-                    background: evalSummary.percentage >= 75 ? 'rgba(16,185,129,0.2)' : evalSummary.percentage >= 50 ? 'rgba(230,95,0,0.25)' : 'rgba(239,68,68,0.2)',
-                    color: evalSummary.percentage >= 75 ? '#34d399' : evalSummary.percentage >= 50 ? '#E65F00' : '#f87171',
+                    background: evalSummary.percentage >= 75 ? 'rgba(16,185,129,0.2)' : evalSummary.percentage >= 50 ? 'rgba(196, 81, 26, 0.25)' : 'rgba(239,68,68,0.2)',
+                    color: evalSummary.percentage >= 75 ? 'var(--color-success-dark)' : evalSummary.percentage >= 50 ? 'var(--color-primary-hover)' : 'var(--color-error-dark)',
                     fontWeight: 700,
                     fontSize: '0.95rem',
-                    border: `1px solid ${evalSummary.percentage >= 75 ? 'rgba(16,185,129,0.4)' : evalSummary.percentage >= 50 ? 'rgba(230,95,0,0.4)' : 'rgba(239,68,68,0.4)'}`
+                    border: `1px solid ${evalSummary.percentage >= 75 ? 'rgba(16,185,129,0.4)' : evalSummary.percentage >= 50 ? 'rgba(196, 81, 26, 0.4)' : 'rgba(239,68,68,0.4)'}`
                   }}>
                     Priority {evalSummary.band}
                   </div>
@@ -3139,23 +2764,23 @@ const Exam = () => {
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', textAlign: 'center' }}>
                   <div style={{ background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.25)', borderRadius: '10px', padding: '10px' }}>
-                    <div style={{ color: 'var(--green, #10b981)', fontWeight: 800, fontSize: '1.3rem' }}>{evalSummary.correctCount}</div>
+                    <div style={{ color: 'var(--green, #10b981)', fontWeight: 800, fontSize: '1.3rem' }}>                    {evalSummary.correctCount ?? '—'}</div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--muted, #9ca3af)' }}>Correct</div>
                   </div>
                   <div style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.25)', borderRadius: '10px', padding: '10px' }}>
-                    <div style={{ color: 'var(--red, #ef4444)', fontWeight: 800, fontSize: '1.3rem' }}>{evalSummary.incorrectCount}</div>
+                    <div style={{ color: 'var(--red, #ef4444)', fontWeight: 800, fontSize: '1.3rem' }}>{evalSummary.incorrectCount ?? '—'}</div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--muted, #9ca3af)' }}>Incorrect</div>
                   </div>
                   <div style={{ background: 'rgba(156,163,175,0.1)', border: '1px solid rgba(156,163,175,0.25)', borderRadius: '10px', padding: '10px' }}>
-                    <div style={{ color: '#9ca3af', fontWeight: 800, fontSize: '1.3rem' }}>{evalSummary.unansCount}</div>
+                    <div style={{ color: 'var(--color-text-secondary)', fontWeight: 800, fontSize: '1.3rem' }}>{evalSummary.unansCount ?? '—'}</div>
                     <div style={{ fontSize: '0.72rem', color: 'var(--muted, #9ca3af)' }}>Skipped</div>
                   </div>
                 </div>
               </div>
 
               {/* AI Verdict Quote */}
-              <div style={{ marginTop: '18px', padding: '12px 16px', background: 'rgba(0,0,0,0.25)', borderRadius: '10px', borderLeft: '4px solid var(--color-primary, #E65F00)' }}>
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-primary, #E65F00)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+              <div style={{ marginTop: '18px', padding: '12px 16px', background: 'var(--color-surface-raised)', border: '1px solid var(--color-border)', borderRadius: '10px', borderLeft: '4px solid var(--color-primary, #C4511A)' }}>
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--color-primary, #C4511A)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
                   AI Evaluator Verdict
                 </div>
                 <div style={{ fontSize: '0.9rem', color: 'var(--text, #e5e7eb)', lineHeight: 1.5 }}>
@@ -3167,7 +2792,7 @@ const Exam = () => {
             {/* KCET Blueprint & Calculation vs Theory Diagnostic */}
             {(evalSummary.blueprintPerf || Object.keys(evalSummary.subtypeMap).length > 0) && (
               <div style={{
-                background: 'var(--s2, #1a1d26)',
+                background: 'var(--s2, #F1F5F9)',
                 border: '1px solid var(--color-light-orange)',
                 borderRadius: '14px',
                 padding: '20px',
@@ -3181,7 +2806,7 @@ const Exam = () => {
                     </h3>
                   </div>
                   {evalSummary.blueprintPerf?.type && (
-                    <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '12px', background: 'rgba(230,95,0,0.2)', color: 'var(--color-primary, #E65F00)', border: '1px solid rgba(230,95,0,0.4)' }}>
+                    <span style={{ fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '12px', background: 'rgba(196, 81, 26, 0.2)', color: 'var(--color-primary, #C4511A)', border: '1px solid rgba(196, 81, 26, 0.4)' }}>
                       {evalSummary.blueprintPerf.type === 'physics' ? 'Physics 55% Calculations / 45% Theory Pattern' : 'Chemistry 10% Numericals / 90% Facts Pattern'}
                     </span>
                   )}
@@ -3195,7 +2820,7 @@ const Exam = () => {
                     const barColor = isHigh ? '#10b981' : isMed ? '#f59e0b' : '#ef4444';
 
                     return (
-                      <div key={stKey} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '12px' }}>
+                      <div key={stKey} style={{ background: 'var(--color-surface-secondary)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                           <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--text, #e5e7eb)' }}>
                             {stData.label || stKey.replace('_', ' ')}
@@ -3207,7 +2832,7 @@ const Exam = () => {
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--muted, #9ca3af)', marginBottom: '6px' }}>
                           <span>{stData.correct} of {stData.total} correct</span>
                         </div>
-                        <div style={{ width: '100%', height: '5px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
+                        <div style={{ width: '100%', height: '5px', background: 'var(--color-border)', borderRadius: '3px', overflow: 'hidden' }}>
                           <div style={{ width: `${Math.min(100, Math.max(0, stPct))}%`, height: '100%', background: barColor }}></div>
                         </div>
                       </div>
@@ -3216,8 +2841,8 @@ const Exam = () => {
                 </div>
 
                 {evalSummary.blueprintDiag && (
-                  <div style={{ padding: '10px 14px', background: 'rgba(230,95,0,0.08)', borderRadius: '8px', borderLeft: '3px solid var(--color-primary, #E65F00)', fontSize: '0.86rem', color: 'var(--text, #d1d5db)' }}>
-                    <strong style={{ color: 'var(--color-primary, #E65F00)' }}>Blueprint Strategy:</strong> {evalSummary.blueprintDiag}
+                  <div style={{ padding: '10px 14px', background: 'rgba(196, 81, 26, 0.08)', borderRadius: '8px', borderLeft: '3px solid var(--color-primary, #C4511A)', fontSize: '0.86rem', color: 'var(--text, #d1d5db)' }}>
+                    <strong style={{ color: 'var(--color-primary, #C4511A)' }}>Blueprint Strategy:</strong> {evalSummary.blueprintDiag}
                   </div>
                 )}
               </div>
@@ -3238,7 +2863,7 @@ const Exam = () => {
                     const badgeBg = level === 'Mastered' ? 'rgba(16,185,129,0.15)' : level === 'Intermediate' ? 'rgba(245,158,11,0.15)' : 'rgba(239,68,68,0.15)';
 
                     return (
-                      <div key={tName} style={{ background: 'var(--s2, #1a1d26)', border: '1px solid var(--border, rgba(255,255,255,0.08))', borderRadius: '10px', padding: '14px' }}>
+                      <div key={tName} style={{ background: 'var(--s2)', border: '1px solid var(--border)', borderRadius: '10px', padding: '14px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                           <span style={{ fontWeight: 600, fontSize: '0.9rem', color: 'var(--text, #fff)' }}>{tName}</span>
                           <span style={{ fontSize: '0.72rem', fontWeight: 700, padding: '3px 8px', borderRadius: '12px', background: badgeBg, color: badgeColor }}>
@@ -3249,7 +2874,7 @@ const Exam = () => {
                           <span>Accuracy: {tPct}%</span>
                           <span>{tData.correct}/{tData.total} correct</span>
                         </div>
-                        <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.08)', borderRadius: '3px', overflow: 'hidden' }}>
+                        <div style={{ width: '100%', height: '6px', background: 'var(--color-border)', borderRadius: '3px', overflow: 'hidden' }}>
                           <div style={{ width: `${Math.min(100, Math.max(0, tPct))}%`, height: '100%', background: badgeColor, transition: 'width 0.4s ease' }}></div>
                         </div>
                       </div>
@@ -3270,7 +2895,7 @@ const Exam = () => {
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
                   <AIIcon size={18} />
-                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: '#fbbf24' }}>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--color-warning-dark)' }}>
                     Targeted AI Revision Action Plan
                   </h3>
                 </div>
@@ -3283,7 +2908,7 @@ const Exam = () => {
             )}
 
             {/* Modal Footer Actions */}
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '28px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '28px', borderTop: '1px solid var(--color-border)', paddingTop: '20px' }}>
               <button
                 type="button"
                 className="btn-outline"

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Select, Skeleton } from '../../components';
 import { QuestionsIcon } from '../../components/icons';
 
 const InstitutionQuestions = () => {
@@ -293,7 +294,7 @@ const InstitutionQuestions = () => {
             </div>
             <div>
               <h2 style={{ margin: 0, fontSize: '1.4rem', fontWeight: 800 }}>Institution Question Bank</h2>
-              <p className="section-sub" style={{ margin: '4px 0 0', color: '#64748B' }}>
+              <p className="section-sub" style={{ margin: '4px 0 0', color: '#52525B' }}>
                 View, filter, and manage all extracted MCQs stored in your institution's private question bank
               </p>
             </div>
@@ -318,7 +319,7 @@ const InstitutionQuestions = () => {
                 }}
               >
                 <div style={{ fontSize: '1.5rem', fontWeight: 800, color: filterSubject === '' ? 'var(--color-primary)' : 'var(--color-navy)' }}>{totalStored || totalQuestions}</div>
-                <div style={{ fontSize: '0.78rem', color: filterSubject === '' ? 'var(--color-primary)' : '#64748B', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.78rem', color: filterSubject === '' ? 'var(--color-primary)' : '#52525B', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', marginTop: '2px' }}>
                   All Subjects
                 </div>
               </div>
@@ -340,7 +341,7 @@ const InstitutionQuestions = () => {
                   }}
                 >
                   <div style={{ fontSize: '1.4rem', fontWeight: 700, color: 'var(--color-navy)' }}>{counts[subj] || 0}</div>
-                  <div style={{ fontSize: '0.78rem', color: filterSubject === subj ? 'var(--color-primary)' : '#64748B', fontWeight: 600, marginTop: '2px' }}>
+                  <div style={{ fontSize: '0.78rem', color: filterSubject === subj ? 'var(--color-primary)' : '#52525B', fontWeight: 600, marginTop: '2px' }}>
                     {subj}
                   </div>
                 </div>
@@ -388,8 +389,9 @@ const InstitutionQuestions = () => {
               </div>
 
               {/* Subject Select */}
-              <select
+              <Select
                 className="text-input"
+                aria-label="Filter questions by subject"
                 value={filterSubject}
                 onChange={(e) => {
                   setFilterSubject(e.target.value);
@@ -402,11 +404,12 @@ const InstitutionQuestions = () => {
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
                 <option value="Mathematics">Mathematics</option>
-              </select>
+              </Select>
 
               {/* Page Size Select */}
-              <select
+              <Select
                 className="text-input"
+                aria-label="Questions per page"
                 value={pageSize}
                 onChange={(e) => {
                   setPageSize(Number(e.target.value));
@@ -418,7 +421,7 @@ const InstitutionQuestions = () => {
                 <option value={15}>15 / pg</option>
                 <option value={25}>25 / pg</option>
                 <option value={50}>50 / pg</option>
-              </select>
+              </Select>
 
               <button
                 type="button"
@@ -440,16 +443,18 @@ const InstitutionQuestions = () => {
 
           <div className="section-body" style={{ padding: 0 }}>
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '50px', color: 'var(--muted)' }}>⏳ Loading fetched questions...</div>
+              <div role="status" aria-busy="true" aria-label="Loading institution questions" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', padding: '16px' }}>
+                {[0, 1, 2].map((index) => <Skeleton variant="card" key={index} />)}
+              </div>
             ) : error ? (
               <div style={{ textAlign: 'center', padding: '40px', color: 'var(--red-l)' }}>{error}</div>
             ) : questions.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#64748B' }}>
+              <div style={{ textAlign: 'center', padding: '60px 20px', color: '#52525B' }}>
                 <div style={{ marginBottom: '16px' }}><QuestionsIcon size={48} style={{ color: 'var(--color-primary)' }} /></div>
                 <h3 style={{ margin: '0 0 8px 0', color: 'var(--color-navy)', fontWeight: 700 }}>
                   {filterSubject ? `No ${filterSubject} Questions Found` : searchQuery ? 'No Matching Questions Found' : 'No Questions in Institution Bank'}
                 </h3>
-                <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: '#64748B', maxWidth: '480px', marginInline: 'auto' }}>
+                <p style={{ margin: '0 0 20px 0', fontSize: '0.9rem', color: '#52525B', maxWidth: '480px', marginInline: 'auto' }}>
                   Questions will appear here when they are available in your institution question bank.
                 </p>
               </div>
@@ -487,7 +492,7 @@ const InstitutionQuestions = () => {
                                     ? 'rgba(59, 130, 246, 0.15)'
                                     : subjectName === 'Chemistry'
                                     ? 'rgba(245, 158, 11, 0.15)'
-                                    : 'rgba(230, 95, 0, 0.15)',
+                                    : 'rgba(196, 81, 26, 0.15)',
                                 color:
                                   subjectName === 'Biology'
                                     ? '#10b981'
@@ -495,7 +500,7 @@ const InstitutionQuestions = () => {
                                     ? '#3b82f6'
                                     : subjectName === 'Chemistry'
                                     ? '#f59e0b'
-                                    : '#E65F00',
+                                    : '#C4511A',
                                 fontWeight: 600,
                               }}
                             >
@@ -547,7 +552,7 @@ const InstitutionQuestions = () => {
                                 })}
                               </div>
                               {explanation && (
-                                <div style={{ fontSize: '0.82rem', color: '#64748B', fontStyle: 'italic', background: 'var(--color-soft-orange)', padding: '8px 12px', borderRadius: '6px', marginTop: '8px' }}>
+                                <div style={{ fontSize: '0.82rem', color: '#52525B', fontStyle: 'italic', background: 'var(--color-soft-orange)', padding: '8px 12px', borderRadius: '6px', marginTop: '8px' }}>
                                   <strong>Explanation:</strong> {explanation}
                                 </div>
                               )}

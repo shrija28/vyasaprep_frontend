@@ -40,9 +40,9 @@ const BrandLogo = ({
         }}
       >
         <svg viewBox="0 0 48 48" width={currentSize.icon} height={currentSize.icon} style={{ display: 'block' }}>
-          <path d="M23.5 12.5C18.2 8.8 12.1 8.2 6 10v27c6.2-1.8 12.2-1.2 17.5 2.6V12.5Z" fill="#E65F00" />
-          <path d="M24.5 12.5C29.8 8.8 35.9 8.2 42 10v27c-6.2-1.8-12.2-1.2-17.5 2.6V12.5Z" fill="#E65F00" />
-          <path d="M24 14v24" stroke="#B34A00" strokeWidth="1.5" />
+          <path d="M23.5 12.5C18.2 8.8 12.1 8.2 6 10v27c6.2-1.8 12.2-1.2 17.5 2.6V12.5Z" fill="var(--color-primary)" />
+          <path d="M24.5 12.5C29.8 8.8 35.9 8.2 42 10v27c-6.2-1.8-12.2-1.2-17.5 2.6V12.5Z" fill="var(--color-primary)" />
+          <path d="M24 14v24" stroke="var(--color-primary-active)" strokeWidth="1.5" />
         </svg>
       </div>
 
@@ -52,7 +52,7 @@ const BrandLogo = ({
             display: 'flex',
             alignItems: 'baseline',
             gap: '0.2rem',
-            color: '#1A365D',
+            color: 'var(--color-text-primary)',
             fontFamily: 'var(--font-display)',
             fontSize: currentSize.text,
             fontWeight: 700,
@@ -60,9 +60,9 @@ const BrandLogo = ({
           }}
         >
           <span>Vyasa</span>
-          <span style={{ color: '#E65F00' }}>Prep</span>
+          <span style={{ color: 'var(--color-primary)' }}>Prep</span>
         </div>
-        <span style={{ color: '#64748B', fontSize: '0.56rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
+        <span style={{ color: 'var(--color-text-secondary)', fontSize: '0.56rem', lineHeight: 1.1, whiteSpace: 'nowrap' }}>
           Learn. Practice. Grow.
         </span>
         {showRole && role && (
@@ -71,8 +71,8 @@ const BrandLogo = ({
               fontSize: '0.62rem',
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
-              color: '#E65F00',
-              background: '#FFF0E3',
+              color: 'var(--color-primary)',
+              background: 'var(--color-soft-orange)',
               padding: '0.18rem 0.45rem',
               borderRadius: '999px',
               width: 'fit-content',

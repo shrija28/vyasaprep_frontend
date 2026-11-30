@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz@9..144&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
   /* ──────────────────────────────────────────────────────────────────────
@@ -8,55 +8,57 @@
      ────────────────────────────────────────────────────────────────────── */
 
   /* ── PRIMARY BRAND COLORS ──────────────────────────────────────────── */
-  --color-primary: #E65F00;
-  --color-primary-hover: #B34A00;
-  --color-navy: #1A365D;
+  --color-primary: #C4511A;
+  --color-primary-hover: #A83F0F;
+  --color-primary-active: #8F340A;
+  --color-navy: #15151D;
 
   /* ── TEXT COLORS ───────────────────────────────────────────────────── */
-  --color-text-primary: #1E293B;
-  --color-text-secondary: #64748B;
-  --color-text-muted: #94A3B8;
+  --color-text-primary: #15151D;
+  --color-text-secondary: #52525B;
+  --color-text-muted: #8E8E93;
 
   /* ── BACKGROUND & SURFACE COLORS ──────────────────────────────────── */
-  --color-background: #F7F5F1;
-  --color-surface: #FCFBF8;
-  --color-surface-secondary: #F3F0EA;
+  --color-background: #F5F4EF;
+  --color-surface: #FFFFFF;
+  --color-surface-raised: #FFFFFF;
+  --color-surface-secondary: #ECEAE3;
 
   /* ── ACCENT COLORS ─────────────────────────────────────────────────── */
-  --color-soft-orange: #FFF0E3;
-  --color-light-orange: #FBE1CA;
-  --color-soft-yellow: #FFF6D9;
+  --color-soft-orange: #F9ECE5;
+  --color-light-orange: #EFCDBD;
+  --color-soft-yellow: #FFF7E5;
   --color-warm-yellow: #F6C453;
 
   /* ── STATUS COLORS ─────────────────────────────────────────────────── */
   --color-success: #059669;
   --color-success-light: #D1FAE5;
-  --color-success-dark: #065F46;
+  --color-success-dark: #047857;
   --color-warning: #D97706;
   --color-warning-light: #FEF3C7;
   --color-warning-dark: #92400E;
   --color-error: #DC2626;
   --color-error-light: #FEE2E2;
-  --color-error-dark: #7F1D1D;
+  --color-error-dark: #B91C1C;
   --color-info: #0284C7;
   --color-info-light: #E0F2FE;
-  --color-info-dark: #0C2340;
+  --color-info-dark: #075985;
 
   /* ── LEGACY ALIASES ──────────────────────────────────────────────── */
   --purple: var(--color-primary);
   --purple-l: var(--color-primary);
-  --blue: var(--color-navy);
-  --blue-l: #2D4C73;
-  --cyan: var(--color-navy);
-  --cyan-l: #4A678B;
+  --blue: var(--color-info-dark);
+  --blue-l: var(--color-info-dark);
+  --cyan: var(--color-info);
+  --cyan-l: var(--color-info-dark);
 
   /* ── BORDER COLORS ─────────────────────────────────────────────────── */
-  --color-border: #E2E8F0;
-  --color-border-light: #F1F5F9;
+  --color-border: #E5E4DE;
+  --color-border-light: #F0EFEA;
 
   /* ── TYPOGRAPHY ────────────────────────────────────────────────────── */
-  --font-display: 'Fraunces', serif;
-  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter Tight', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
 
   /* Font Sizes */
@@ -92,9 +94,9 @@
   --radius-pill: 9999px;
 
   /* ── SHADOWS ───────────────────────────────────────────────────────── */
-  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
-  --shadow-elevated: 0 12px 24px rgba(0, 0, 0, 0.12);
+  --shadow-subtle: 0 1px 2px rgba(21, 21, 29, 0.04);
+  --shadow-card: 0 4px 12px rgba(21, 21, 29, 0.07);
+  --shadow-elevated: 0 12px 24px rgba(21, 21, 29, 0.12);
 
   /* ── LEGACY COMPATIBILITY VARS ────────────────────────────────────── */
   /* These maintain compatibility with existing components that use old names */
@@ -104,8 +106,8 @@
   --border: var(--color-border);
   --code-bg: var(--color-surface-secondary);
   --accent: var(--color-primary);
-  --accent-bg: rgba(230, 95, 0, 0.1);
-  --accent-border: rgba(230, 95, 0, 0.25);
+  --accent-bg: rgba(196, 81, 26, 0.1);
+  --accent-border: rgba(196, 81, 26, 0.25);
   --social-bg: var(--color-soft-orange);
   --shadow: var(--shadow-card);
 

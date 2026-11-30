@@ -41,7 +41,7 @@ const styles = {
   },
   meta: {
     justifySelf: 'end',
-    color: '#64748B',
+    color: '#52525B',
     fontSize: '0.82rem',
     textAlign: 'right',
   },

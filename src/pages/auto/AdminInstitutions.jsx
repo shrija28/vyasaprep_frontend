@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdminCache, setAdminCache, clearAdminCache } from '../../utils/adminCache';
+import { Select } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminInstitutions = () => {
@@ -132,7 +133,7 @@ const AdminInstitutions = () => {
             <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', marginBottom: '16px' }}>
               <div className="input-group" style={{ margin: '0' }}>
                 <label className="input-label" htmlFor="filterStatus">Status</label>
-                <select 
+                <Select
                   id="filterStatus" 
                   className="text-input"
                   value={filterStatus}
@@ -141,7 +142,7 @@ const AdminInstitutions = () => {
                   <option value="">All</option>
                   <option value="active">Active</option>
                   <option value="inactive">Inactive</option>
-                </select>
+                </Select>
               </div>
             </div>
           </div>

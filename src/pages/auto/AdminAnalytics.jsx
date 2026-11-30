@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Select, Skeleton } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminAnalytics = () => {
@@ -97,25 +98,37 @@ const AdminAnalytics = () => {
     URL.revokeObjectURL(url);
     setExportMessage(`Exported ${rows.length} result${rows.length === 1 ? '' : 's'}.`);
   };
-  const ChartBars = ({ items, formatValue = value => value, color = '#2563eb' }) => (
-    loading ? <div className="analytics-chart-empty">Loading analytics...</div> : error ? <div className="analytics-chart-empty">Unable to load analytics data. Please try again.</div> : items.length ? <div className="analytics-bars">{items.map(item => <div className="analytics-bar-row" key={item.label}><span className="analytics-bar-label">{item.label}</span><div className="analytics-bar-track"><span className="analytics-bar-fill" style={{ width: `${items.some(entry => entry.value > 0) ? Math.max((item.value / Math.max(...items.map(entry => entry.value), 1)) * 100, item.value ? 4 : 0) : 0}%`, background: color }} /></div><strong className="analytics-bar-value">{formatValue(item.value)}</strong></div>)}</div> : <div className="analytics-chart-empty">No data available for this chart.</div>
-  );
+  const ChartBars = ({ items, formatValue = value => value, color = '#2563eb' }) => {
+    if (loading) {
+      return (
+        <div role="status" aria-busy="true" aria-label="Loading analytics chart">
+          <Skeleton variant="chart" />
+        </div>
+      );
+    }
+
+    if (error) {
+      return <div className="analytics-chart-empty">Unable to load analytics data. Please try again.</div>;
+    }
+
+    return items.length ? <div className="analytics-bars">{items.map(item => <div className="analytics-bar-row" key={item.label}><span className="analytics-bar-label">{item.label}</span><div className="analytics-bar-track"><span className="analytics-bar-fill" style={{ width: `${items.some(entry => entry.value > 0) ? Math.max((item.value / Math.max(...items.map(entry => entry.value), 1)) * 100, item.value ? 4 : 0) : 0}%`, background: color }} /></div><strong className="analytics-bar-value">{formatValue(item.value)}</strong></div>)}</div> : <div className="analytics-chart-empty">No data available for this chart.</div>;
+  };
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         .admin-analytics-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-analytics-wrap .dash-title { color:#0f172a !important; }
-        .admin-analytics-wrap .dash-sub,.admin-analytics-wrap .last-updated { color:#475569 !important; }
+        .admin-analytics-wrap .dash-sub,.admin-analytics-wrap .last-updated { color:#52525B !important; }
         .admin-analytics-wrap .table-scroll { max-width:100%;overflow-x:auto; }
         .admin-analytics-wrap .results-table { min-width:820px; }
         .analytics-bars { display:flex;flex-direction:column;gap:14px;padding:8px 0; }
         .analytics-bar-row { display:grid;grid-template-columns:minmax(76px,110px) minmax(0,1fr) 48px;align-items:center;gap:10px;min-width:0; }
-        .analytics-bar-label,.analytics-bar-value { color:#334155;font-size:0.78rem; }
+        .analytics-bar-label,.analytics-bar-value { color:#52525B;font-size:0.78rem; }
         .analytics-bar-value { text-align:right; }
         .analytics-bar-track { height:14px;background:#e2e8f0;border-radius:999px;overflow:hidden;min-width:0; }
         .analytics-bar-fill { display:block;height:100%;border-radius:inherit;min-width:0;transition:width 0.25s ease; }
-        .analytics-chart-empty { display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;color:#64748b;font-size:0.88rem; }
+        .analytics-chart-empty { display:flex;align-items:center;justify-content:center;height:100%;min-height:120px;color:#52525B;font-size:0.88rem; }
         .admin-analytics-wrap .chart-wrap { min-height:190px;overflow:hidden; }
         @media (max-width:900px) { .navbar { min-width:0;overflow:hidden;padding:0 12px;gap:8px; } .navbar .nav-brand { flex:0 0 auto; } .navbar .nav-links { flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none; } .navbar .nav-links::-webkit-scrollbar { display:none; } .navbar .nav-actions { flex:0 0 auto; } .admin-analytics-wrap { padding-left:16px !important;padding-right:16px !important; } }
         @media (max-width:560px) { .navbar .brand-name,.navbar .brand-ai { font-size:0.95rem; } .navbar .nav-pill { padding:6px 9px;font-size:0.76rem; } .admin-analytics-wrap .dash-hero { align-items:flex-start;flex-wrap:wrap; } .admin-analytics-wrap .dash-hero-right { width:100%;justify-content:flex-start;flex-wrap:wrap; } .admin-analytics-wrap .filter-row { display:grid;grid-template-columns:1fr 1fr; } .admin-analytics-wrap .filter-group { min-width:0; } .admin-analytics-wrap select { min-width:0;width:100%; } }
@@ -141,7 +154,7 @@ const AdminAnalytics = () => {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Export CSV
         </button>
-        {exportMessage && <div role="status" aria-live="polite" style={{ width: '100%', color: '#475569', fontSize: '0.8rem' }}>{exportMessage}</div>}
+        {exportMessage && <div role="status" aria-live="polite" style={{ width: '100%', color: '#52525B', fontSize: '0.8rem' }}>{exportMessage}</div>}
       </>}
     />
 
@@ -159,36 +172,36 @@ const AdminAnalytics = () => {
       <div className="dash-filters section-card">
         <div className="filter-row">
           <div className="filter-group">
-            <label className="input-label">Student</label>
-            <select id="filterStudent" className="select-input" value={student} onChange={(e) => setStudent(e.target.value)}>
+            <label className="input-label" htmlFor="filterStudent">Student</label>
+            <Select id="filterStudent" className="select-input" value={student} onChange={(e) => setStudent(e.target.value)}>
               <option value="all">All Students</option>
               {studentOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="filter-group">
-            <label className="input-label">Subject</label>
-            <select id="filterSubject" className="select-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
+            <label className="input-label" htmlFor="filterSubject">Subject</label>
+            <Select id="filterSubject" className="select-input" value={subject} onChange={(e) => setSubject(e.target.value)}>
               <option value="all">All Subjects</option>
               <option value="Biology">Biology</option>
               <option value="Physics">Physics</option>
               <option value="Chemistry">Chemistry</option>
               <option value="Mathematics">Mathematics</option>
-            </select>
+            </Select>
           </div>
           <div className="filter-group">
-            <label className="input-label">Paper Set</label>
-            <select id="filterSet" className="select-input" value={paperSet} onChange={(e) => setPaperSet(e.target.value)}>
+            <label className="input-label" htmlFor="filterSet">Paper Set</label>
+            <Select id="filterSet" className="select-input" value={paperSet} onChange={(e) => setPaperSet(e.target.value)}>
               <option value="all">All Sets</option>
               {setOptions.map(value => <option key={value} value={value}>{value}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="filter-group">
-            <label className="input-label">Status</label>
-            <select id="filterStatus" className="select-input" value={status} onChange={(e) => setStatus(e.target.value)}>
+            <label className="input-label" htmlFor="filterStatus">Status</label>
+            <Select id="filterStatus" className="select-input" value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="all">All</option>
               <option value="completed">Completed</option>
               <option value="in_progress">In Progress</option>
-            </select>
+            </Select>
           </div>
         </div>
       </div>
@@ -273,7 +286,15 @@ const AdminAnalytics = () => {
               </tr>
             </thead>
             <tbody id="leaderboardBody">
-              {loading ? <tr><td colSpan="6" style={{ textAlign: 'center', padding: '28px 16px', color: '#64748b' }}>Loading analytics...</td></tr> : error ? <tr><td colSpan="6" style={{ textAlign: 'center', padding: '28px 16px', color: '#991b1b' }}>Unable to load analytics data. Please try again.</td></tr> : leaderboard.length === 0 ? <tr><td colSpan="6" style={{ textAlign: 'center', padding: '28px 16px', color: '#64748b' }}>No leaderboard data available.</td></tr> : leaderboard.map((item, index) => <tr key={item.id}><td>{index + 1}</td><td>{item.name}</td><td>{item.id}</td><td>{item.average.toFixed(1)}%</td><td>{item.average.toFixed(1)}%</td><td>{item.attempts}</td></tr>)}
+              {loading ? (
+                <tr>
+                  <td colSpan="6" style={{ padding: 0 }}>
+                    <div role="status" aria-busy="true" aria-label="Loading student leaderboard">
+                      <Skeleton variant="table" rows={5} columns={6} />
+                    </div>
+                  </td>
+                </tr>
+              ) : error ? <tr><td colSpan="6" style={{ textAlign: 'center', padding: '28px 16px', color: '#991b1b' }}>Unable to load analytics data. Please try again.</td></tr> : leaderboard.length === 0 ? <tr><td colSpan="6" style={{ textAlign: 'center', padding: '28px 16px', color: '#52525B' }}>No leaderboard data available.</td></tr> : leaderboard.map((item, index) => <tr key={item.id}><td>{index + 1}</td><td>{item.name}</td><td>{item.id}</td><td>{item.average.toFixed(1)}%</td><td>{item.average.toFixed(1)}%</td><td>{item.attempts}</td></tr>)}
             </tbody>
           </table>
         </div>
@@ -301,7 +322,17 @@ const AdminAnalytics = () => {
                 <th>Status</th>
               </tr>
             </thead>
-            <tbody id="resultsBody">{filteredSubmissions.map(item => <tr key={item.id}><td>{item.student_name || 'Student'}</td><td>{item.kcet_student_id || '—'}</td><td>{item.subject || '—'}</td><td>{item.set_label || '—'}</td><td>{Number(item.score_pct || 0).toFixed(1)}%</td><td>{Math.round(Number(item.time_taken_sec || 0) / 60)}m</td><td>{item.status || '—'}</td></tr>)}</tbody>
+            <tbody id="resultsBody">
+              {loading ? (
+                <tr>
+                  <td colSpan="7" style={{ padding: 0 }}>
+                    <div role="status" aria-busy="true" aria-label="Loading student results">
+                      <Skeleton variant="table" rows={5} columns={7} />
+                    </div>
+                  </td>
+                </tr>
+              ) : filteredSubmissions.map(item => <tr key={item.id}><td>{item.student_name || 'Student'}</td><td>{item.kcet_student_id || '—'}</td><td>{item.subject || '—'}</td><td>{item.set_label || '—'}</td><td>{Number(item.score_pct || 0).toFixed(1)}%</td><td>{Math.round(Number(item.time_taken_sec || 0) / 60)}m</td><td>{item.status || '—'}</td></tr>)}
+            </tbody>
           </table>
         </div>
         <div className="table-footer" id="tableFooter"></div>

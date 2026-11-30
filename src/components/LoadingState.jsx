@@ -15,8 +15,15 @@ const LoadingState = ({
   }`;
 
   return (
-    <div className={containerClasses}>
-      <div className="loading-spinner"></div>
+    <div
+      className={containerClasses}
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+      aria-busy="true"
+      aria-label={message || 'Loading'}
+    >
+      <div className="loading-spinner" aria-hidden="true"></div>
       {message && <p className="loading-message">{message}</p>}
     </div>
   );

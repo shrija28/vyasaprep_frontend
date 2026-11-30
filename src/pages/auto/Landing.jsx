@@ -112,7 +112,7 @@ const Landing = () => {
             {featureCards.map((feature) => (
               <article key={feature.title} style={styles.featureCard}>
                 <div style={{ ...styles.featureIcon, background: feature.accent }}>
-                  <feature.Icon size={30} color="#E65F00" />
+                  <feature.Icon size={30} color="#C4511A" />
                 </div>
                 <h3 style={styles.cardTitle}>{feature.title}</h3>
                 <p style={styles.cardText}>{feature.description}</p>
@@ -133,7 +133,7 @@ const Landing = () => {
             {subjectCards.map((subject) => (
               <button key={subject.name} type="button" style={styles.subjectCard}>
                 <div style={{ ...styles.subjectIcon, background: subject.accent }}>
-                  <subject.Icon size={32} color="#E65F00" />
+                  <subject.Icon size={32} color="#C4511A" />
                 </div>
                 <div style={styles.subjectLabel}>{subject.name}</div>
                 <div style={styles.subjectDetail}>{subject.detail}</div>
@@ -211,10 +211,10 @@ const Landing = () => {
 
 const styles = {
   page: {
-    background: '#F7F5F1',
-    color: '#1A365D',
+    background: '#F5F4EF',
+    color: '#15151D',
     minHeight: '100vh',
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
   },
   main: {
     maxWidth: '1440px',
@@ -233,7 +233,7 @@ const styles = {
   },
   eyebrow: {
     display: 'inline-block',
-    color: '#E65F00',
+    color: '#C4511A',
     fontSize: '0.78rem',
     letterSpacing: '0.18rem',
     fontWeight: 700,
@@ -241,16 +241,16 @@ const styles = {
   },
   heroTitle: {
     margin: '0 0 1.5rem',
-    fontFamily: 'Fraunces, serif',
+    fontFamily: 'var(--font-display)',
     fontSize: 'clamp(3rem, 5vw, 6rem)',
     lineHeight: 0.95,
     letterSpacing: '-0.06em',
-    color: '#1A365D',
+    color: '#15151D',
     fontWeight: 700,
   },
   heroCopy: {
     maxWidth: '650px',
-    color: '#475569',
+    color: '#52525B',
     fontSize: '1.2rem',
     lineHeight: 1.6,
     marginBottom: '2rem',
@@ -265,7 +265,7 @@ const styles = {
     display: 'flex',
     flexWrap: 'wrap',
     gap: '1.25rem',
-    color: '#334155',
+    color: '#52525B',
     fontSize: '0.96rem',
   },
   benefitItem: {
@@ -282,16 +282,16 @@ const styles = {
     justifyContent: 'center',
     borderRadius: '50%',
     background: 'var(--color-navy)',
-    color: '#E65F00',
+    color: '#C4511A',
     fontSize: '0.8rem',
     fontWeight: 700,
   },
   heroVisual: {
     position: 'relative',
     minHeight: 0,
-    background: '#FCFBF8',
+    background: '#FFFFFF',
     borderRadius: '2rem',
-    border: '1px solid rgba(26,54,93,0.12)',
+    border: '1px solid rgba(21, 21, 29, 0.12)',
     overflow: 'visible',
     isolation: 'isolate',
     display: 'grid',
@@ -301,7 +301,7 @@ const styles = {
     padding: 'clamp(1rem, 2vw, 1.5rem)',
   },
   sectionBlock: {
-    background: '#F7F5F1',
+    background: '#F5F4EF',
     padding: '2.5rem 0',
   },
   stepGrid: {
@@ -312,11 +312,11 @@ const styles = {
   stepItem: {
     padding: '1.4rem 1.2rem',
     background: '#F9F8F4',
-    borderTop: '2px solid #E65F00',
+    borderTop: '2px solid #C4511A',
   },
   stepNumber: {
     display: 'block',
-    color: '#B34A00',
+    color: '#8F340A',
     fontSize: '0.8rem',
     fontWeight: 700,
     marginBottom: '1rem',
@@ -329,24 +329,24 @@ const styles = {
   pricingItem: {
     padding: '1.25rem',
     background: '#F9F8F4',
-    border: '1px solid rgba(26,54,93,0.1)',
+    border: '1px solid rgba(21, 21, 29, 0.1)',
     borderRadius: '0.8rem',
   },
   pricingValue: {
     margin: 0,
-    color: '#1A365D',
+    color: '#15151D',
     fontSize: '1.4rem',
     fontWeight: 700,
   },
   pricingMessage: {
     margin: '1.5rem auto 0',
-    color: '#475569',
+    color: '#52525B',
     textAlign: 'center',
   },
   sectionHeader: {
     fontSize: '0.78rem',
     letterSpacing: '0.18rem',
-    color: '#E65F00',
+    color: '#C4511A',
     fontWeight: 700,
     marginBottom: '0.75rem',
     textTransform: 'uppercase',
@@ -354,8 +354,8 @@ const styles = {
   titleCenter: {
     textAlign: 'center',
     margin: '0 auto 0.8rem',
-    color: '#1A365D',
-    fontFamily: 'Fraunces, serif',
+    color: '#15151D',
+    fontFamily: 'var(--font-display)',
     fontWeight: 700,
     fontSize: 'clamp(2.2rem, 3vw, 3.25rem)',
     lineHeight: 1.1,
@@ -364,7 +364,7 @@ const styles = {
   },
   subtitleCenter: {
     textAlign: 'center',
-    color: '#475569',
+    color: '#52525B',
     fontSize: '1.1rem',
     margin: '0 auto 2rem',
     maxWidth: '700px',
@@ -376,7 +376,7 @@ const styles = {
   },
   featureCard: {
     background: '#F9F8F4',
-    border: '1px solid rgba(26,54,93,0.1)',
+    border: '1px solid rgba(21, 21, 29, 0.1)',
     borderRadius: '1.2rem',
     padding: '1.5rem 1.2rem',
     minHeight: '200px',
@@ -391,14 +391,14 @@ const styles = {
     marginBottom: '1rem',
   },
   cardTitle: {
-    color: '#1A365D',
+    color: '#15151D',
     fontSize: '1.2rem',
     fontWeight: 700,
     marginBottom: '0.75rem',
-    fontFamily: 'Fraunces, serif',
+    fontFamily: 'var(--font-display)',
   },
   cardText: {
-    color: '#475569',
+    color: '#52525B',
     lineHeight: 1.6,
     fontSize: '0.96rem',
   },
@@ -413,8 +413,8 @@ const styles = {
   },
   titleLeft: {
     margin: 0,
-    color: '#1A365D',
-    fontFamily: 'Fraunces, serif',
+    color: '#15151D',
+    fontFamily: 'var(--font-display)',
     fontWeight: 700,
     fontSize: 'clamp(2.3rem, 3vw, 3.5rem)',
     lineHeight: 1.05,
@@ -433,11 +433,11 @@ const styles = {
     gap: '0.75rem',
     padding: '1.2rem 0.8rem',
     background: '#F9F8F4',
-    border: '1px solid rgba(26,54,93,0.12)',
+    border: '1px solid rgba(21, 21, 29, 0.12)',
     borderRadius: '1rem',
     cursor: 'pointer',
     textAlign: 'center',
-    color: '#1A365D',
+    color: '#15151D',
     transition: 'transform 0.2s ease, box-shadow 0.2s ease',
   },
   subjectIcon: {
@@ -452,10 +452,10 @@ const styles = {
   subjectLabel: {
     fontSize: '1.2rem',
     fontWeight: 700,
-    fontFamily: 'Fraunces, serif',
+    fontFamily: 'var(--font-display)',
   },
   subjectDetail: {
-    color: '#475569',
+    color: '#52525B',
     fontSize: '0.76rem',
     lineHeight: 1.5,
   },
@@ -465,14 +465,14 @@ const styles = {
     marginTop: '0.5rem',
   },
   inlineCta: {
-    color: '#E65F00',
+    color: '#C4511A',
     fontWeight: 700,
     textDecoration: 'none',
     fontSize: '1.05rem',
   },
   ctaBand: {
     background: '#F9E8D8',
-    border: '1px solid rgba(26,54,93,0.08)',
+    border: '1px solid rgba(21, 21, 29, 0.08)',
     borderRadius: '1.8rem',
     padding: '2rem 2rem 1.5rem',
     display: 'grid',
@@ -485,11 +485,11 @@ const styles = {
     fontSize: 'clamp(2rem, 3vw, 3rem)',
     lineHeight: 1.1,
     margin: '0 0 0.8rem',
-    fontFamily: 'Fraunces, serif',
-    color: '#1A365D',
+    fontFamily: 'var(--font-display)',
+    color: '#15151D',
   },
   ctaText: {
-    color: '#475569',
+    color: '#52525B',
     fontSize: '1.05rem',
     margin: 0,
   },
@@ -500,10 +500,10 @@ const styles = {
     marginTop: '1.4rem',
   },
   ctaDecor: {
-    fontFamily: 'Fraunces, serif',
+    fontFamily: 'var(--font-display)',
     fontSize: '1.45rem',
     lineHeight: 1.2,
-    color: '#1A365D',
+    color: '#15151D',
     textAlign: 'right',
     paddingRight: '0.5rem',
   },

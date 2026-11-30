@@ -15,7 +15,7 @@ const StudentProfile = () => {
   const resolvedInstitution = profile?.institution_name || profile?.institution?.name || profile?.user?.institution_name || '';
   const isInstLinked = isInstitutionLinkedStudent(profile);
   const accountType = isInstLinked ? 'Institution Student' : 'Direct Student';
-  const dashboardPath = isInstLinked ? '/student/institution/dashboard' : '/dashboard';
+  const dashboardPath = '/dashboard';
 
   const profileFields = profile ? [
     ...(extractStudentName(profile) !== 'Student' ? [['Name', extractStudentName(profile)]] : []),
@@ -70,7 +70,7 @@ const styles = {
     maxWidth: '960px',
     margin: '0 auto',
     padding: '1.5rem 0',
-    color: '#1E293B',
+    color: '#15151D',
   },
   headingRow: {
     display: 'flex',
@@ -86,18 +86,18 @@ const styles = {
   },
   eyebrow: {
     margin: '0 0 0.35rem',
-    color: '#B34A00',
+    color: '#8F340A',
     fontSize: '0.75rem',
     fontWeight: 700,
   },
   title: {
     margin: 0,
-    color: '#1A365D',
-    fontFamily: 'Fraunces, serif',
+    color: '#15151D',
+    fontFamily: 'var(--font-display)',
     fontSize: '2rem',
   },
   backLink: {
-    color: '#B34A00',
+    color: '#8F340A',
     fontWeight: 700,
     textDecoration: 'none',
   },
@@ -113,26 +113,26 @@ const styles = {
   },
   details: {
     margin: 0,
-    borderTop: '1px solid rgba(26,54,93,0.14)',
+    borderTop: '1px solid rgba(21, 21, 29, 0.14)',
   },
   detailRow: {
     display: 'grid',
     gridTemplateColumns: 'minmax(130px, 220px) minmax(0, 1fr)',
     gap: '1rem',
     padding: '1rem 0',
-    borderBottom: '1px solid rgba(26,54,93,0.14)',
+    borderBottom: '1px solid rgba(21, 21, 29, 0.14)',
   },
   label: {
-    color: '#475569',
+    color: '#52525B',
     fontWeight: 600,
   },
   value: {
     margin: 0,
-    color: '#1E293B',
+    color: '#15151D',
     overflowWrap: 'anywhere',
   },
   message: {
-    color: '#475569',
+    color: '#52525B',
   },
 };
 

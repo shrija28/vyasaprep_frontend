@@ -10,7 +10,7 @@
   border: none;
   border-radius: var(--radius-md);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   text-decoration: none;
   white-space: nowrap;
   position: relative;
@@ -32,7 +32,7 @@
 }
 
 .btn-lg {
-  padding: var(--spacing-lg) var(--spacing-xl);
+  padding: 0 var(--spacing-lg);
   font-size: var(--font-size-body);
   height: 48px;
 }
@@ -192,6 +192,17 @@
 .btn:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-spinner {
+    transition: none;
+  }
+
+  .btn-spinner {
+    animation: none;
+  }
 }
 
 /* ── Responsive ────────────────────────────────────────────────────────── */

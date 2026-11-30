@@ -12,10 +12,10 @@ const SUBJECT_CONFIG = {
   Physics: {
     name: 'Physics',
     icon: PhysicsIcon,
-    color: '#1A365D',
-    bgBadge: 'rgba(26, 54, 93, 0.08)',
-    borderBadge: 'rgba(26, 54, 93, 0.24)',
-    gradient: 'linear-gradient(135deg, #1A365D, #2D4C73)'
+    color: '#15151D',
+    bgBadge: 'rgba(21, 21, 29, 0.08)',
+    borderBadge: 'rgba(21, 21, 29, 0.24)',
+    gradient: 'linear-gradient(135deg, #15151D, #2D4C73)'
   },
   Chemistry: {
     name: 'Chemistry',
@@ -28,10 +28,10 @@ const SUBJECT_CONFIG = {
   Mathematics: {
     name: 'Mathematics',
     icon: MathematicsIcon,
-    color: '#F87B4A',
-    bgBadge: 'rgba(230, 95, 0, 0.12)',
-    borderBadge: 'rgba(230, 95, 0, 0.3)',
-    gradient: 'linear-gradient(135deg, #E65F00, #B34A00)'
+    color: '#C4511A',
+    bgBadge: 'rgba(196, 81, 26, 0.12)',
+    borderBadge: 'rgba(196, 81, 26, 0.3)',
+    gradient: 'linear-gradient(135deg, #C4511A, #8F340A)'
   },
   Biology: {
     name: 'Biology',
@@ -43,13 +43,46 @@ const SUBJECT_CONFIG = {
   }
 };
 
+const SYLLABUS_PROGRESS_KEY = 'vyasaprep_syllabus_completed_chapters';
+const chapterProgressKey = (subject, pucYear, chapter) => (
+  `${String(subject || '').trim().toLowerCase()}:${String(pucYear || '').trim().toLowerCase()}:${chapter.id || `${chapter.chapter_number}:${chapter.chapter_name || ''}`}`
+);
+
 const Syllabus = () => {
   const [syllabusSubjects, setSyllabusSubjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [completedChapters, setCompletedChapters] = useState([]);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+  const [progressError, setProgressError] = useState('');
   const [activeSubject, setActiveSubject] = useState('Physics');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPuc, setSelectedPuc] = useState('ALL');
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(SYLLABUS_PROGRESS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.every((key) => typeof key === 'string')) {
+          setCompletedChapters(parsed);
+        }
+      }
+    } catch {
+      setProgressError('Syllabus progress could not be read from this browser.');
+    } finally {
+      setProgressLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!progressLoaded) return;
+    try {
+      window.localStorage.setItem(SYLLABUS_PROGRESS_KEY, JSON.stringify(completedChapters));
+    } catch {
+      setProgressError('Syllabus progress could not be saved in this browser.');
+    }
+  }, [completedChapters, progressLoaded]);
 
   useEffect(() => {
     const fetchSyllabus = async () => {
@@ -79,19 +112,25 @@ const Syllabus = () => {
   // Compute total counts
   const summaryStats = useMemo(() => {
     let total = 0;
+    let completed = 0;
     const perSubject = {};
     syllabusSubjects.forEach(s => {
       let p1 = 0;
       let p2 = 0;
       (s.puc_years || []).forEach(p => {
+        (p.chapters || []).forEach((chapter) => {
+          total += 1;
+          if (completedChapters.includes(chapterProgressKey(s.subject, p.puc_year, chapter))) {
+            completed += 1;
+          }
+        });
         if (p.puc_year === '1st PUC') p1 += (p.chapters?.length || 0);
         if (p.puc_year === '2nd PUC') p2 += (p.chapters?.length || 0);
       });
-      total += (p1 + p2);
       perSubject[s.subject] = { p1, p2, total: p1 + p2 };
     });
-    return { total, perSubject };
-  }, [syllabusSubjects]);
+    return { total, completed, percentage: total ? Math.round((completed / total) * 100) : 0, perSubject };
+  }, [completedChapters, syllabusSubjects]);
 
   // Current active subject data
   const currentSubjectData = useMemo(() => {
@@ -131,7 +170,7 @@ const Syllabus = () => {
       <main className="main-wrap" style={{ maxWidth: '1440px', width: '100%', boxSizing: 'border-box', margin: '0 auto', padding: '32px 20px 80px' }}>
         {/* Hero */}
         <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: 'rgba(230, 95, 0, 0.12)', color: 'var(--color-primary, #E65F00)', fontSize: '0.82rem', fontWeight: 700, marginBottom: '10px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '4px 12px', borderRadius: '20px', background: 'rgba(196, 81, 26, 0.12)', color: 'var(--color-primary, #C4511A)', fontSize: '0.82rem', fontWeight: 700, marginBottom: '10px' }}>
             <BooksIcon size={16} /> Karnataka Pre-University Course
           </div>
           <h1 style={{ fontSize: '2.2rem', fontWeight: 800, margin: '0 0 8px 0', letterSpacing: '-0.5px' }}>
@@ -151,7 +190,7 @@ const Syllabus = () => {
         }}>
           <div style={{ background: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px', textAlign: 'center', boxShadow: 'var(--shadow)' }}>
             <div style={{ fontSize: '1.6rem', fontWeight: 800, color: 'var(--text)' }}>
-              {summaryStats.total || 124}
+              {loading ? '…' : summaryStats.total}
             </div>
             <div style={{ fontSize: '0.74rem', fontWeight: 600, color: 'var(--muted)', marginTop: '2px' }}>Total Chapters</div>
           </div>
@@ -187,6 +226,22 @@ const Syllabus = () => {
             );
           })}
         </div>
+
+        <section aria-label="Syllabus completion progress" style={{ background: 'var(--s1)', border: '1px solid var(--border)', borderRadius: '14px', padding: '16px 18px', marginBottom: '24px', boxShadow: 'var(--shadow)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px' }}>
+            <strong style={{ color: 'var(--text)' }}>Your syllabus progress</strong>
+            <span style={{ color: 'var(--muted)', fontSize: '0.86rem' }}>
+              {loading ? 'Loading syllabus…' : `${summaryStats.completed} of ${summaryStats.total} chapters completed (${summaryStats.percentage}%)`}
+            </span>
+          </div>
+          <div role="progressbar" aria-label="Syllabus completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow={summaryStats.percentage} style={{ height: '9px', overflow: 'hidden', borderRadius: '99px', background: 'var(--s2)' }}>
+            <div style={{ width: `${summaryStats.percentage}%`, height: '100%', background: 'var(--color-primary, #C4511A)', transition: 'width 0.2s ease' }} />
+          </div>
+          <p style={{ margin: '8px 0 0', color: 'var(--muted)', fontSize: '0.76rem' }}>
+            Completion marks are saved in this browser and are not synced to your account.
+          </p>
+          {progressError && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--red)', fontSize: '0.8rem' }}>{progressError}</p>}
+        </section>
 
         {/* Controls: Subject Tabs, PUC toggle, Search */}
         <div style={{
@@ -247,7 +302,7 @@ const Syllabus = () => {
                     padding: '4px 10px',
                     borderRadius: '6px',
                     border: 'none',
-                    background: selectedPuc === puc ? 'var(--color-primary, #E65F00)' : 'transparent',
+                    background: selectedPuc === puc ? 'var(--color-primary, #C4511A)' : 'transparent',
                     color: selectedPuc === puc ? '#fff' : 'var(--muted)',
                     fontSize: '0.78rem',
                     fontWeight: selectedPuc === puc ? 700 : 500,
@@ -326,7 +381,7 @@ const Syllabus = () => {
           {!loading && !error && filteredPucYears.length > 0 && (
             <div style={{
               display: 'grid',
-              gridTemplateColumns: filteredPucYears.length === 1 ? '1fr' : 'repeat(auto-fit, minmax(360px, 1fr))',
+              gridTemplateColumns: filteredPucYears.length === 1 ? '1fr' : 'repeat(auto-fit, minmax(min(360px, 100%), 1fr))',
               gap: '24px',
               alignItems: 'start'
             }}>
@@ -334,7 +389,7 @@ const Syllabus = () => {
                 const is1stPuc = puc.puc_year === '1st PUC';
                 const pucBadgeColor = is1stPuc
                   ? { bg: 'rgba(37, 99, 235, 0.15)', text: '#60a5fa', border: 'rgba(37, 99, 235, 0.3)' }
-                  : { bg: 'rgba(230, 95, 0, 0.15)', text: '#F87B4A', border: 'rgba(230, 95, 0, 0.3)' };
+                  : { bg: 'rgba(196, 81, 26, 0.15)', text: '#C4511A', border: 'rgba(196, 81, 26, 0.3)' };
 
                 return (
                   <div
@@ -375,9 +430,12 @@ const Syllabus = () => {
 
                     {/* Chapters List */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                      {puc.chapters.map(ch => (
+                      {puc.chapters.map(ch => {
+                        const progressKey = chapterProgressKey(activeSubject, puc.puc_year, ch);
+                        const isCompleted = completedChapters.includes(progressKey);
+                        return (
                         <div
-                          key={ch.id || `${puc.puc_year}_${ch.chapter_number}`}
+                          key={progressKey}
                           style={{
                             background: 'var(--s2)',
                             border: '1px solid var(--border)',
@@ -418,8 +476,21 @@ const Syllabus = () => {
                               </div>
                             )}
                           </div>
+                          <button
+                            type="button"
+                            aria-pressed={isCompleted}
+                            aria-label={`${isCompleted ? 'Mark incomplete' : 'Mark complete'}: ${ch.chapter_name}`}
+                            onClick={() => setCompletedChapters((current) => (
+                              isCompleted
+                                ? current.filter((key) => key !== progressKey)
+                                : [...current, progressKey]
+                            ))}
+                            style={{ flexShrink: 0, border: '1px solid var(--border)', borderRadius: '8px', padding: '6px 9px', color: isCompleted ? '#047857' : 'var(--muted)', background: isCompleted ? 'rgba(16, 185, 129, 0.1)' : 'var(--s1)', cursor: 'pointer', fontSize: '0.75rem', fontWeight: 700 }}
+                          >
+                            {isCompleted ? 'Completed' : 'Mark complete'}
+                          </button>
                         </div>
-                      ))}
+                      );})}
                     </div>
                   </div>
                 );

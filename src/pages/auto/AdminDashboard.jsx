@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ErrorState, LoadingState } from '../../components';
+import { ErrorState, LoadingState, Skeleton } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 import { getAdminCache, setAdminCache } from '../../utils/adminCache';
 import {
@@ -141,16 +141,13 @@ const AdminDashboard = () => {
     datasets: [{
       label: 'Exams Taken',
       data: Object.values(examsBySubject),
-      backgroundColor: 'rgba(230, 95, 0, 0.8)',
+      backgroundColor: 'rgba(196, 81, 26, 0.8)',
       borderRadius: 4
     }]
   };
 
   const formatDate = (value) => value ? new Date(value).toLocaleDateString() : '—';
   const sectionMessage = (items, emptyMessage) => {
-    if (loading && !data) {
-      return <LoadingState message="Loading dashboard data..." size="sm" />;
-    }
     if (error && !data) {
       return (
         <ErrorState
@@ -168,6 +165,15 @@ const AdminDashboard = () => {
     return null;
   };
 
+  if (loading && !data) {
+    return (
+      <div className="vp-dashboard-loading">
+        <LoadingState message="Loading dashboard data..." size="sm" />
+        <Skeleton variant="dashboard" />
+      </div>
+    );
+  }
+
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: `
@@ -175,8 +181,8 @@ const AdminDashboard = () => {
     .admin-dashboard-wrap > * { min-width:0; }
     .admin-dashboard-wrap h1 { color:#0f172a !important; }
     .admin-dashboard-wrap h3 { color:#0f172a !important; }
-    .admin-dashboard-wrap .section-sub { color:#475569 !important; }
-    .admin-dashboard-wrap > div:first-of-type > div > p { color:#475569 !important; }
+    .admin-dashboard-wrap .section-sub { color:#52525B !important; }
+    .admin-dashboard-wrap > div:first-of-type > div > p { color:#52525B !important; }
     .admin-dashboard-wrap .section-card { min-width:0;overflow:hidden; }
     .admin-dashboard-wrap .results-table { min-width:560px; }
     .admin-dashboard-wrap .section-body:has(.results-table) { overflow-x:auto; }
@@ -233,9 +239,9 @@ const AdminDashboard = () => {
       transition:border-color 0.18s, transform 0.15s, box-shadow 0.18s;
     }
     .kpi-card:hover {
-      border-color:rgba(255,255,255,0.18);
+      border-color:var(--border2);
       transform:translateY(-2px);
-      box-shadow:0 8px 24px rgba(0,0,0,0.25);
+      box-shadow:var(--shadow-card);
     }
     .kpi-card:hover .kpi-arrow { opacity:1; transform:translateX(0); }
     .kpi-card .kpi-val { font-size:2rem;font-weight:800;line-height:1;margin-bottom:4px;color:var(--text); }
@@ -271,7 +277,7 @@ const AdminDashboard = () => {
       text-decoration:none;cursor:pointer;
       transition:border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
     }
-    .qa-btn:hover { border-color:rgba(255,255,255,0.2);color:var(--text);background:var(--s3);transform:translateY(-1px); }
+    .qa-btn:hover { border-color:var(--border2);color:var(--text);background:var(--color-background);transform:translateY(-1px); }
     .qa-btn svg { width:13px;height:13px;flex-shrink:0; }
 
     /* ── Section headers with "View All" ── */
@@ -292,12 +298,12 @@ const AdminDashboard = () => {
     .alert-item:hover { opacity:0.85; }
     .alert-warn  { background:rgba(217,119,6,0.12);border:1px solid rgba(217,119,6,0.3);color:var(--yellow-l); }
     .alert-error { background:rgba(220,38,38,0.12);border:1px solid rgba(220,38,38,0.3);color:var(--red-l); }
-    .alert-info  { background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);color:#60a5fa; }
+    .alert-info  { background:rgba(37,99,235,0.1);border:1px solid rgba(37,99,235,0.25);color:#1D4ED8; }
     .alert-resolve { margin-left:auto;font-size:0.72rem;font-weight:700;white-space:nowrap; }
 
     /* ── Clickable institution rows ── */
     .inst-row { cursor:pointer;transition:background 0.12s; }
-    .inst-row:hover td { background:rgba(255,255,255,0.03); }
+    .inst-row:hover td { background:var(--color-background); }
 
     /* ── Clickable institution question bars ── */
     .inst-q-row {
@@ -305,12 +311,12 @@ const AdminDashboard = () => {
       padding:6px 0;cursor:pointer;border-radius:var(--rs);
       transition:background 0.12s;
     }
-    .inst-q-row:hover { background:rgba(255,255,255,0.03); }
+    .inst-q-row:hover { background:var(--color-background); }
 
     /* ── Activity panel ── */
     .activity-item {
       display:flex;align-items:flex-start;gap:12px;
-      padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.04);
+      padding:10px 0;border-bottom:1px solid var(--border);
       cursor:pointer;transition:opacity 0.15s;text-decoration:none;
     }
     .activity-item:hover { opacity:0.75; }
@@ -412,7 +418,7 @@ const AdminDashboard = () => {
         <div className="kpi-sub" id="kpiInstitutionsSub">{data ? data.kpis.institutionsSub : "—"}</div>
       </Link>
       <Link to="/admin/students" className="kpi-card">
-        <div className="kpi-accent" style={{"background":"linear-gradient(90deg,#E65F00,#B34A00)"}}></div>
+        <div className="kpi-accent" style={{"background":"linear-gradient(90deg,#C4511A,#8F340A)"}}></div>
         <div className="kpi-val" id="kpiStudents">{data ? data.kpis.students : "—"}</div>
         <div className="kpi-lbl">Total Students</div>
         <div className="kpi-sub" id="kpiStudentsSub">{data ? data.kpis.studentsSub : "—"}</div>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteStoredExam } from '../../utils/examStore';
 import { getAdminCache, setAdminCache, clearAdminCache } from '../../utils/adminCache';
+import { Select } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminExams = () => {
@@ -231,7 +232,7 @@ const AdminExams = () => {
       <style dangerouslySetInnerHTML={{ __html: `
         .admin-exams-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-exams-wrap h2,.admin-exams-wrap h3 { color:#0f172a !important; }
-        .admin-exams-wrap .section-sub { color:#475569 !important; }
+        .admin-exams-wrap .section-sub { color:#52525B !important; }
         .admin-exams-wrap .table-scroll { width:100%;max-width:100%;overflow-x:auto; }
         .admin-exams-wrap .results-table { min-width:980px; }
         .admin-exams-wrap .exam-actions { display:flex;gap:8px;flex-wrap:wrap;min-width:290px; }
@@ -263,7 +264,7 @@ const AdminExams = () => {
         />
         <div className="section-card">
           <div className="section-card-header">
-            <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(230,95,0,0.12),rgba(255,240,227,0.8))"}}>
+            <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(196, 81, 26, 0.12),rgba(255,240,227,0.8))"}}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
             </div>
             <div>
@@ -277,7 +278,7 @@ const AdminExams = () => {
             <div style={{ display: "flex", gap: "16px", alignItems: "flex-end", flexWrap: "wrap" }}>
               <div className="input-group" style={{ minWidth: '300px' }}>
                 <label className="input-label" htmlFor="subjectSelect">Subject</label>
-                <select 
+                <Select
                   id="subjectSelect" 
                   className="text-input" 
                   style={{ minWidth: "300px", padding: "10px 14px" }}
@@ -290,7 +291,7 @@ const AdminExams = () => {
                   <option value="Physics">Physics</option>
                   <option value="Chemistry">Chemistry</option>
                   <option value="Mathematics">Mathematics</option>
-                </select>
+                </Select>
               </div>
 
               <button className="btn-primary" onClick={handleCreateExam} disabled={loading} style={{ padding: "11px 24px" }}>
@@ -355,7 +356,7 @@ const AdminExams = () => {
                             padding: '3px 9px',
                             borderRadius: '12px',
                             fontSize: '0.78rem',
-                            background: 'rgba(230, 95, 0, 0.12)',
+                            background: 'rgba(196, 81, 26, 0.12)',
                             color: 'var(--color-primary)',
                             fontWeight: 600
                           }}>

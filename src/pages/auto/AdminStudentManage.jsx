@@ -175,7 +175,7 @@ const AdminStudentManage = () => {
     }
     .admin-student-manage-wrap { width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
     .admin-student-manage-wrap h1,.admin-student-manage-wrap h3 { color:#0f172a !important; }
-    .admin-student-manage-wrap > div:first-child p { color:#475569 !important; }
+    .admin-student-manage-wrap > div:first-child p { color:#52525B !important; }
     @media (max-width:900px) { .navbar { min-width:0;overflow:hidden;padding:0 12px;gap:8px; } .navbar .nav-brand { flex:0 0 auto; } .navbar .nav-links { flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none; } .navbar .nav-links::-webkit-scrollbar { display:none; } .navbar .nav-actions { flex:0 0 auto; } .admin-student-manage-wrap { padding-left:16px !important;padding-right:16px !important; } }
     @media (max-width:560px) { .navbar .brand-name,.navbar .brand-ai { font-size:0.95rem; } .navbar .nav-pill { padding:6px 9px;font-size:0.76rem; } .admin-student-manage-wrap { padding-top:18px !important;padding-bottom:48px !important; } .admin-student-manage-wrap .action-buttons { flex-wrap:wrap; } .admin-student-manage-wrap .action-buttons button { flex:1;min-width:120px; } }
   

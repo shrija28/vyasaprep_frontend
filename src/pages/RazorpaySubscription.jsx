@@ -101,7 +101,7 @@ const RazorpaySubscription = () => {
           }
         },
         modal: { ondismiss: () => setProcessing(null) },
-        theme: { color: '#7c3aed' },
+        theme: { color: '#C4511A' },
       });
 
       checkout.on('payment.failed', () => {

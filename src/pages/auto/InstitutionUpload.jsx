@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { Select } from '../../components';
 import { BiologyIcon, ChemistryIcon, DocumentIcon, FolderIcon, MathematicsIcon, PhysicsIcon } from '../../components/icons';
 
 const SUBJECTS = ['Biology', 'Physics', 'Chemistry', 'Mathematics'];
@@ -238,7 +239,7 @@ const InstitutionUpload = () => {
               <label className="input-label" htmlFor="subjectSelect">
                 Subject <span style={{ color: 'var(--red)' }}>*</span>
               </label>
-              <select
+              <Select
                 id="subjectSelect"
                 className="text-input"
                 style={{ minWidth: '220px' }}
@@ -253,7 +254,7 @@ const InstitutionUpload = () => {
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
                 <option value="Mathematics">Mathematics</option>
-              </select>
+              </Select>
             </div>
 
             {/* Document Type Dropdown */}
@@ -261,7 +262,7 @@ const InstitutionUpload = () => {
               <label className="input-label" htmlFor="fileTypeSelect">
                 Document Type <span style={{ color: 'var(--red)' }}>*</span>
               </label>
-              <select
+              <Select
                 id="fileTypeSelect"
                 className="text-input"
                 style={{ minWidth: '220px' }}
@@ -270,7 +271,7 @@ const InstitutionUpload = () => {
               >
                 <option value="question_paper">Question Paper (PYQ)</option>
                 <option value="textbook">Textbook</option>
-              </select>
+              </Select>
             </div>
 
             {/* Drop Zone */}
@@ -515,7 +516,7 @@ const InstitutionUpload = () => {
           <div className="section-card-header">
             <div
               className="section-icon"
-              style={{ background: 'linear-gradient(135deg,rgba(230, 95, 0, 0.2),rgba(37,99,235,0.2))' }}
+              style={{ background: 'linear-gradient(135deg,rgba(196, 81, 26, 0.2),rgba(37,99,235,0.2))' }}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="12" cy="12" r="10" />
@@ -545,7 +546,7 @@ const InstitutionUpload = () => {
                     key={subj}
                     onClick={() => setSubject(subj)}
                     style={{
-                      background: subject === subj ? 'rgba(230, 95, 0, 0.08)' : 'var(--s2)',
+                      background: subject === subj ? 'rgba(196, 81, 26, 0.08)' : 'var(--s2)',
                       border: subject === subj ? '1.5px solid var(--color-primary)' : '1px solid var(--border)',
                       borderRadius: 'var(--rs)',
                       padding: '16px',

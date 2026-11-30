@@ -6,9 +6,9 @@ const SUBJECT_CONFIG = {
     name: 'Physics',
     icon: PhysicsIcon,
     color: 'var(--color-navy)',
-    bgBadge: 'rgba(26, 54, 93, 0.08)',
-    borderBadge: 'rgba(26, 54, 93, 0.24)',
-    gradient: 'linear-gradient(135deg, #1A365D, #2D4C73)'
+    bgBadge: 'rgba(21, 21, 29, 0.08)',
+    borderBadge: 'rgba(21, 21, 29, 0.24)',
+    gradient: 'linear-gradient(135deg, #15151D, #2D4C73)'
   },
   Chemistry: {
     name: 'Chemistry',
@@ -22,17 +22,17 @@ const SUBJECT_CONFIG = {
     name: 'Mathematics',
     icon: MathematicsIcon,
     color: 'var(--color-primary)',
-    bgBadge: 'rgba(230, 95, 0, 0.12)',
-    borderBadge: 'rgba(230, 95, 0, 0.3)',
-    gradient: 'linear-gradient(135deg, #E65F00, #B34A00)'
+    bgBadge: 'rgba(196, 81, 26, 0.12)',
+    borderBadge: 'rgba(196, 81, 26, 0.3)',
+    gradient: 'linear-gradient(135deg, #C4511A, #8F340A)'
   },
   Biology: {
     name: 'Biology',
     icon: BiologyIcon,
-    color: '#B34A00',
+    color: '#8F340A',
     bgBadge: 'rgba(246, 196, 83, 0.18)',
     borderBadge: 'rgba(179, 74, 0, 0.25)',
-    gradient: 'linear-gradient(135deg, #E65F00, #B34A00)'
+    gradient: 'linear-gradient(135deg, #C4511A, #8F340A)'
   }
 };
 
@@ -125,8 +125,8 @@ const InstitutionSyllabus = () => {
         <div className="section-card" style={{ padding: '24px', borderRadius: '16px', background: 'var(--s1)', border: '1px solid var(--border)' }}>
           {/* Header */}
           <div className="section-card-header" style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '20px' }}>
-            <div className="section-icon" style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(230, 95, 0, 0.25), rgba(37,99,235,0.25))', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '22px', height: '22px', color: 'var(--color-primary, #F87B4A)' }}>
+            <div className="section-icon" style={{ width: '42px', height: '42px', borderRadius: '10px', background: 'linear-gradient(135deg, rgba(196, 81, 26, 0.25), rgba(37,99,235,0.25))', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: '22px', height: '22px', color: 'var(--color-primary, #C4511A)' }}>
                 <path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
               </svg>
             </div>
@@ -242,7 +242,7 @@ const InstitutionSyllabus = () => {
                       padding: '4px 10px',
                       borderRadius: '6px',
                       border: 'none',
-                      background: selectedPuc === puc ? 'var(--color-primary, #E65F00)' : 'transparent',
+                      background: selectedPuc === puc ? 'var(--color-primary, #C4511A)' : 'transparent',
                       color: selectedPuc === puc ? '#fff' : 'var(--muted)',
                       fontSize: '0.78rem',
                       fontWeight: selectedPuc === puc ? 700 : 500,
@@ -322,7 +322,7 @@ const InstitutionSyllabus = () => {
                   const is1stPuc = puc.puc_year === '1st PUC';
                   const pucBadgeColor = is1stPuc
                     ? { bg: 'rgba(37, 99, 235, 0.15)', text: '#60a5fa', border: 'rgba(37, 99, 235, 0.3)' }
-                    : { bg: 'rgba(230, 95, 0, 0.15)', text: '#F87B4A', border: 'rgba(230, 95, 0, 0.3)' };
+                    : { bg: 'rgba(196, 81, 26, 0.15)', text: '#C4511A', border: 'rgba(196, 81, 26, 0.3)' };
 
                   return (
                     <div

@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from '../components/Sidebar';
 import BrandLogo from '../components/BrandLogo';
@@ -15,16 +15,17 @@ import {
 } from '../components/icons';
 
 const institutionStudentLinks = [
-  { to: '/student/institution/dashboard', label: 'Dashboard', icon: <DashboardIcon size={18} />, end: true },
-  { to: '/student/institution/exams', label: 'My Exams', icon: <ExamIcon size={18} />, end: true },
-  { to: '/dashboard#performance', label: 'Performance', icon: <ChartIcon size={18} />, end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon size={18} />, end: true },
+  { to: '/my-exams', label: 'My Exams', icon: <ExamIcon size={18} />, end: true },
+  { to: '/performance', label: 'Performance', icon: <ChartIcon size={18} />, end: true },
   { to: '/syllabus', label: 'Syllabus', icon: <SyllabusIcon size={18} />, end: true },
   { to: '/profile', label: 'Profile', icon: <StudentsIcon size={18} />, end: true },
 ];
 
 const directStudentLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: <DashboardIcon size={18} />, end: true },
-  { to: '/exam', label: 'My Exams', icon: <ExamIcon size={18} />, end: true },
+  { to: '/my-exams', label: 'My Exams', icon: <ExamIcon size={18} />, end: true },
+  { to: '/performance', label: 'Performance', icon: <ChartIcon size={18} />, end: true },
   { to: '/syllabus', label: 'Syllabus', icon: <SyllabusIcon size={18} />, end: true },
   { to: '/profile', label: 'Profile', icon: <StudentsIcon size={18} />, end: true },
 ];
@@ -37,56 +38,79 @@ const StudentLayout = () => {
   const { user, logout } = useContext(AuthContext);
   const isInstitutionStudentRoute = location.pathname.startsWith('/student-institution-') || location.pathname.startsWith('/student/institution');
   const [studentProfile, setStudentProfile] = useState(null);
+  const [studentDashboardStats, setStudentDashboardStats] = useState(null);
+  const [dashboardStatsLoading, setDashboardStatsLoading] = useState(true);
+  const [dashboardStatsError, setDashboardStatsError] = useState('');
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState('');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
+  const refreshStudentDashboardStats = useCallback(async () => {
+    setDashboardStatsLoading(true);
+    try {
+      const response = await fetch('/api/student/dashboard-stats', { credentials: 'include' });
+      if (!response.ok) throw new Error('Unable to load student dashboard information.');
+      const data = await response.json();
+      if (!data || typeof data !== 'object') {
+        throw new Error('The student dashboard response was invalid.');
+      }
+      setStudentDashboardStats(data);
+      setDashboardStatsError('');
+      return data;
+    } catch (error) {
+      setDashboardStatsError(error.message || 'Unable to load student dashboard information.');
+      return null;
+    } finally {
+      setDashboardStatsLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
-    fetch('/api/auth/me', { credentials: 'include' })
-      .then(async (response) => {
-        const profile = await response.json().catch(() => ({}));
-        if (!response.ok || !profile.authenticated) {
-          throw new Error(profile.message || 'Sign in to view your student profile.');
-        }
+    setStudentProfile(user || null);
+    setProfileLoading(false);
+    setProfileError('');
 
-        try {
-          const dashboardResponse = await fetch('/api/student/dashboard-stats', { credentials: 'include' });
-          if (!dashboardResponse.ok) return profile;
+    if (!user) return () => { active = false; };
 
-          const dashboardData = await dashboardResponse.json().catch(() => ({}));
-          const studentDetails = dashboardData.student;
-          if (!studentDetails || typeof studentDetails !== 'object') return profile;
+    const enrichProfile = async () => {
+      const dashboardData = await refreshStudentDashboardStats();
+      if (!active) return;
+      const studentDetails = dashboardData?.student;
+      if (!studentDetails || typeof studentDetails !== 'object') return;
 
-          const authStudentId = String(profile.kcet_student_id || profile.student_id || profile.sub || '').trim().toLowerCase();
-          const detailsStudentId = String(studentDetails.kcet_student_id || studentDetails.student_id || '').trim().toLowerCase();
-          if (authStudentId && detailsStudentId && authStudentId !== detailsStudentId) return profile;
+      const authStudentId = String(user.kcet_student_id || user.student_id || user.sub || '').trim().toLowerCase();
+      const detailsStudentId = String(studentDetails.kcet_student_id || studentDetails.student_id || '').trim().toLowerCase();
+      if (authStudentId && detailsStudentId && authStudentId !== detailsStudentId) return;
 
-          return {
-            ...studentDetails,
-            ...profile,
-            email: profile.email || profile.user_email || profile.user?.email || profile.student?.email || studentDetails.email || '',
-            institution_name: profile.institution_name || studentDetails.institution_name || '',
-          };
-        } catch {
-          return profile;
-        }
-      })
-      .then((profile) => {
-        if (active) setStudentProfile(profile);
-      })
-      .catch((error) => {
-        if (active) setProfileError(error.message || 'Unable to load your profile right now.');
-      })
-      .finally(() => {
-        if (active) setProfileLoading(false);
+      setStudentProfile({
+        ...studentDetails,
+        ...user,
+        email: user.email || user.user_email || user.user?.email || user.student?.email || studentDetails.email || '',
+        institution_name: user.institution_name || studentDetails.institution_name || '',
       });
+    };
+    void enrichProfile();
 
     return () => {
       active = false;
     };
-  }, [isInstitutionStudentRoute]);
+  }, [user, refreshStudentDashboardStats]);
+
+  useEffect(() => {
+    const refreshStats = () => {
+      void refreshStudentDashboardStats();
+    };
+    window.addEventListener('exam-submitted', refreshStats);
+    window.addEventListener('exam-completed', refreshStats);
+    window.addEventListener('focus', refreshStats);
+    return () => {
+      window.removeEventListener('exam-submitted', refreshStats);
+      window.removeEventListener('exam-completed', refreshStats);
+      window.removeEventListener('focus', refreshStats);
+    };
+  }, [refreshStudentDashboardStats]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -163,6 +187,10 @@ const StudentLayout = () => {
           profileAuthenticated: Boolean(studentProfile?.authenticated || user),
           profileLoading,
           profileError,
+          studentDashboardStats,
+          dashboardStatsLoading,
+          dashboardStatsError,
+          refreshStudentDashboardStats,
         }} />
       </div>
     );
@@ -173,20 +201,25 @@ const StudentLayout = () => {
       <div className="bg-mesh"></div>
       <Sidebar
         title=""
-        logo={<BrandLogo size="sm" />}
+        role="Student"
+        logo={<BrandLogo size="sm" className="student-sidebar-brand-logo" />}
         items={studentLinks}
+        variant="student"
       />
       <div className="student-main-area" style={styles.mainArea}>
-        <header className="student-topbar" style={{ ...styles.topbar, justifyContent: 'flex-end' }}>
+        <header className="student-page-header" aria-label="Student account">
           {profileMenu}
         </header>
-
-        <main style={styles.contentArea}>
+        <main className="student-content-area" style={styles.contentArea}>
           <Outlet context={{
             studentProfile: currentStudent,
             profileAuthenticated: Boolean(studentProfile?.authenticated || user),
             profileLoading,
             profileError,
+            studentDashboardStats,
+            dashboardStatsLoading,
+            dashboardStatsError,
+            refreshStudentDashboardStats,
           }} />
         </main>
       </div>
@@ -198,15 +231,17 @@ const styles = {
   pageShell: {
     position: 'relative',
     minHeight: '100vh',
-    background: '#F7F5F1',
+    background: 'var(--color-background)',
     display: 'flex',
   },
   mainArea: {
-    flex: 1,
+    width: '100%',
     minWidth: 0,
     minHeight: '100vh',
-    padding: '1.25rem 2rem 2rem',
+    padding: '0 2rem 2rem',
     boxSizing: 'border-box',
+    display: 'flex',
+    flexDirection: 'column',
   },
   topbar: {
     display: 'flex',
@@ -216,8 +251,8 @@ const styles = {
     padding: '0.5rem 0 1.5rem',
   },
   searchBox: {
-    background: '#F9F7F3',
-    border: '1px solid rgba(26,54,93,0.12)',
+    background: 'var(--color-surface)',
+    border: '1px solid var(--color-border)',
     borderRadius: '999px',
     display: 'flex',
     alignItems: 'center',
@@ -225,15 +260,15 @@ const styles = {
     padding: '0.9rem 1.2rem',
     flex: 1,
     maxWidth: '760px',
-    color: '#475569',
+    color: 'var(--color-text-secondary)',
     fontSize: '0.96rem',
   },
   searchShortcut: {
     marginLeft: 'auto',
-    border: '1px solid rgba(26,54,93,0.12)',
+    border: '1px solid var(--color-border)',
     borderRadius: '0.4rem',
     padding: '0.2rem 0.4rem',
-    color: '#475569',
+    color: 'var(--color-text-secondary)',
     fontSize: '0.72rem',
   },
   userArea: {
@@ -242,8 +277,8 @@ const styles = {
     gap: '1rem',
   },
   iconButton: {
-    border: '1px solid rgba(26,54,93,0.12)',
-    background: '#F9F7F3',
+    border: '1px solid var(--color-border)',
+    background: 'var(--color-surface)',
     borderRadius: '0.8rem',
     width: '2.5rem',
     height: '2.5rem',
@@ -254,8 +289,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '0.7rem',
-    background: '#F9F7F3',
-    border: '1px solid rgba(26,54,93,0.12)',
+    background: 'var(--color-surface)',
+    border: '1px solid var(--color-border)',
     borderRadius: '999px',
     padding: '0.4rem 0.8rem 0.4rem 0.45rem',
   },
@@ -263,8 +298,8 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: '0.7rem',
-    background: '#F9F7F3',
-    border: '1px solid rgba(26,54,93,0.12)',
+    background: '#FFFFFF',
+    border: '1px solid rgba(21, 21, 29, 0.12)',
     borderRadius: '999px',
     padding: '0.45rem 0.9rem 0.45rem 0.45rem',
     color: 'inherit',
@@ -277,10 +312,10 @@ const styles = {
     top: 'calc(100% + 0.75rem)',
     right: 0,
     minWidth: '220px',
-    background: '#FFFFFF',
-    border: '1px solid rgba(26,54,93,0.12)',
+    background: 'var(--color-surface)',
+    border: '1px solid var(--color-border)',
     borderRadius: '14px',
-    boxShadow: '0 18px 40px rgba(15, 23, 42, 0.15)',
+    boxShadow: '0 18px 40px rgba(21, 21, 29, 0.14)',
     padding: '0.75rem',
     zIndex: 20,
   },
@@ -289,7 +324,7 @@ const styles = {
     alignItems: 'center',
     gap: '0.7rem',
     padding: '0.35rem 0.25rem 0.75rem',
-    borderBottom: '1px solid rgba(26,54,93,0.10)',
+    borderBottom: '1px solid var(--color-border)',
     marginBottom: '0.35rem',
   },
   avatarLarge: {
@@ -299,20 +334,20 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '50%',
-    background: '#F7E7CF',
-    color: '#1A365D',
+    background: 'var(--color-soft-orange)',
+    color: 'var(--color-text-primary)',
     fontWeight: 800,
     fontSize: '0.76rem',
   },
   profileMenuName: {
     fontSize: '0.82rem',
     fontWeight: 700,
-    color: '#1A365D',
+    color: 'var(--color-text-primary)',
     lineHeight: 1.2,
   },
   profileMenuEmail: {
     fontSize: '0.72rem',
-    color: '#475569',
+    color: 'var(--color-text-secondary)',
     lineHeight: 1.3,
     wordBreak: 'break-word',
   },
@@ -323,7 +358,7 @@ const styles = {
     gap: '0.6rem',
     border: 'none',
     background: 'transparent',
-    color: '#1E293B',
+    color: 'var(--color-text-primary)',
     padding: '0.7rem 0.5rem',
     borderRadius: '10px',
     fontSize: '0.9rem',
@@ -337,8 +372,8 @@ const styles = {
     alignItems: 'center',
     gap: '0.6rem',
     border: 'none',
-    background: 'rgba(239,68,68,0.05)',
-    color: '#B91C1C',
+    background: 'var(--color-error-light)',
+    color: 'var(--color-error-dark)',
     padding: '0.7rem 0.5rem',
     borderRadius: '10px',
     fontSize: '0.9rem',
@@ -353,28 +388,29 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: '50%',
-    background: '#F7E7CF',
-    color: '#1A365D',
+    background: 'var(--color-soft-orange)',
+    color: 'var(--color-text-primary)',
     fontWeight: 700,
     fontSize: '0.72rem',
   },
   userMeta: {
     fontSize: '0.68rem',
     fontWeight: 700,
-    color: '#1A365D',
+    color: 'var(--color-text-primary)',
   },
   userRole: {
-    color: '#475569',
+    color: 'var(--color-text-secondary)',
     fontSize: '0.7rem',
   },
   contentArea: {
     borderRadius: '1.6rem',
     background: 'transparent',
-    minHeight: 'calc(100vh - 100px)',
+    minWidth: 0,
+    flex: '1 1 auto',
   },
   examShellPage: {
     minHeight: '100vh',
-    background: '#F7F5F1',
+    background: 'var(--color-background)',
   },
 };
 

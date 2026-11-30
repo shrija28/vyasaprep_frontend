@@ -13,10 +13,10 @@ const AdminTextbookUpload = () => {
     .puc-section { margin-bottom:28px; }
     .puc-label { font-size:0.75rem;text-transform:uppercase;letter-spacing:0.6px;color:var(--muted);font-weight:700;margin-bottom:10px;padding:6px 10px;background:var(--s2);border-radius:var(--rs);display:inline-block; }
     .chapter-row { display:grid;grid-template-columns:36px 1fr auto;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--rs);margin-bottom:6px;background:var(--card-bg);transition:border-color 0.15s; }
-    .chapter-row.has-file { border-color:var(--color-primary);background:rgba(230,95,0,0.06); }
+    .chapter-row.has-file { border-color:var(--color-primary);background:rgba(196, 81, 26, 0.06); }
     .chapter-row.uploaded { border-color:var(--green-l,#34d399);background:rgba(5,150,105,0.06); }
     .chapter-row.error { border-color:var(--red-l,#f87171);background:rgba(220,38,38,0.05); }
-    .ch-num-badge { width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;background:rgba(230,95,0,0.12);color:var(--color-primary); }
+    .ch-num-badge { width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;background:rgba(196, 81, 26, 0.12);color:var(--color-primary); }
     .ch-info { min-width:0; }
     .ch-name { font-size:0.87rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
     .ch-meta { font-size:0.75rem;color:var(--muted);margin-top:2px; }
@@ -46,7 +46,7 @@ const AdminTextbookUpload = () => {
     
     <div className="section-card">
       <div className="section-card-header">
-        <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(230,95,0,0.12),rgba(255,240,227,0.8))"}}>
+        <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(196, 81, 26, 0.12),rgba(255,240,227,0.8))"}}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
         </div>
         <div>

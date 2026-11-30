@@ -9,6 +9,7 @@ export { default as Modal } from './Modal';
 export { default as Sidebar } from './Sidebar';
 export { default as PageHeader } from './PageHeader';
 export { default as LoadingState } from './LoadingState';
+export { default as Skeleton } from './Skeleton';
 export { default as EmptyState } from './EmptyState';
 export { default as ErrorState } from './ErrorState';
 

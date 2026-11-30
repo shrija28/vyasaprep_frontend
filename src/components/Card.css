@@ -1,12 +1,12 @@
 /* ── Card Styles ───────────────────────────────────────────────────────── */
 
 .card {
-  background: var(--color-surface);
+  background: var(--color-surface-raised);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: var(--shadow-subtle);
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .card-header {
@@ -48,6 +48,14 @@
 .card-interactive:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .card-interactive:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
 /* ── Variants ──────────────────────────────────────────────────────────── */

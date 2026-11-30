@@ -6,7 +6,7 @@
 
 /* ── CSS Variable Fallbacks (for pricing page compatibility) ────────────── */
 :root {
-  --card-bg: var(--s1, #0e0e1c);
+  --card-bg: var(--color-surface, #FFFFFF);
 }
 
 /* ── Modal Overlay ──────────────────────────────────────────────────────── */
@@ -18,7 +18,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(0, 0, 0, .78);
+  background: rgba(21, 21, 29, .56);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0s linear 0.3s;
@@ -44,7 +44,7 @@
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-radius: 16px;
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 28px 72px rgba(21, 21, 29, 0.2);
   color: var(--text);
   overflow: hidden;
   transform: translateY(20px) scale(0.96);
@@ -78,7 +78,7 @@
 }
 
 .subscription-modal .modal-title .grad {
-  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -161,12 +161,12 @@
 
 .subscription-modal .pc:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .32);
+  box-shadow: 0 16px 40px rgba(21, 21, 29, .12);
 }
 
 .subscription-modal .pc.featured {
-  border-color: var(--purple-l, #a78bfa);
-  box-shadow: 0 0 0 1px var(--purple-l, #a78bfa), 0 8px 28px rgba(124, 58, 237, .18);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 1px var(--color-primary), 0 8px 28px rgba(196, 81, 26, .12);
 }
 
 /* ── Badge - EXACT COPY FROM PRICING PAGE (.pc-badge) ───────────────────── */
@@ -175,7 +175,7 @@
   top: -13px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, #a78bfa, #60a5fa);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover));
   color: #fff;
   font-size: .72rem;
   font-weight: 800;
@@ -299,9 +299,9 @@
 }
 
 .subscription-modal .pc-cta.primary {
-  background: linear-gradient(135deg, #a78bfa, #6366f1);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   color: #fff;
-  box-shadow: 0 4px 16px rgba(124, 58, 237, .3);
+  box-shadow: 0 4px 16px rgba(196, 81, 26, .22);
 }
 
 .subscription-modal .pc-cta.trial {
@@ -311,17 +311,17 @@
 }
 
 .subscription-modal .pc-cta.outline {
-  background: rgba(124, 58, 237, 0.15);
-  border: 1.5px solid rgba(167, 139, 250, 0.5);
-  color: #ffffff !important;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-primary);
+  color: var(--color-primary) !important;
   font-weight: 700;
 }
 
 .subscription-modal .pc-cta.outline:hover {
-  background: rgba(124, 58, 237, 0.28);
-  border-color: rgba(167, 139, 250, 0.85);
-  box-shadow: 0 0 14px rgba(167, 139, 250, 0.35);
-  color: #ffffff !important;
+  background: var(--color-soft-orange);
+  border-color: var(--color-primary-hover);
+  box-shadow: 0 0 14px rgba(196, 81, 26, 0.14);
+  color: var(--color-primary-hover) !important;
 }
 
 .subscription-modal .pc-cta.current {
@@ -405,7 +405,7 @@
   justify-content: center;
   flex-direction: column;
   gap: 16px;
-  background: rgba(10, 10, 20, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(4px);
   border-radius: inherit;
 }
@@ -418,8 +418,8 @@
 .subscription-modal .spinner {
   width: 40px;
   height: 40px;
-  border: 3px solid rgba(124, 58, 237, 0.2);
-  border-top-color: #a78bfa;
+  border: 3px solid rgba(196, 81, 26, 0.18);
+  border-top-color: var(--color-primary);
   border-radius: 50%;
   animation: modalSpinnerRotate 0.8s linear infinite;
 }

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getAdminCache, setAdminCache, clearAdminCache } from '../../utils/adminCache';
+import { Select, Skeleton } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminQuestions = () => {
@@ -140,7 +141,7 @@ const AdminQuestions = () => {
       <style dangerouslySetInnerHTML={{ __html: `
         .admin-questions-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-questions-wrap h2,.admin-questions-wrap h3 { color:#0f172a !important; }
-        .admin-questions-wrap .section-sub { color:#475569 !important; }
+        .admin-questions-wrap .section-sub { color:#52525B !important; }
         .admin-questions-wrap .filter-row { min-width:0; }
         .admin-questions-wrap .filter-group { min-width:0; }
         .admin-questions-wrap .select-input { max-width:100%; }
@@ -197,7 +198,7 @@ const AdminQuestions = () => {
             <div className="filter-row" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div className="filter-group">
                 <label className="input-label" htmlFor="subjectFilter">Filter by Subject</label>
-                <select 
+                <Select
                   className="select-input" 
                   id="subjectFilter" 
                   value={filterSubject}
@@ -212,12 +213,12 @@ const AdminQuestions = () => {
                   <option value="Physics">Physics</option>
                   <option value="Chemistry">Chemistry</option>
                   <option value="Mathematics">Mathematics</option>
-                </select>
+                </Select>
               </div>
 
               <div className="filter-group">
                 <label className="input-label" htmlFor="sourceFilter">Filter by Source</label>
-                <select 
+                <Select
                   className="select-input" 
                   id="sourceFilter" 
                   value={filterSource}
@@ -230,12 +231,12 @@ const AdminQuestions = () => {
                   <option value="">All Sources</option>
                   <option value="textbook">Textbook Generated</option>
                   <option value="question_paper">Question Paper Extracted</option>
-                </select>
+                </Select>
               </div>
 
               <div className="filter-group">
                 <label className="input-label" htmlFor="pageSizeSelect">Per Page</label>
-                <select 
+                <Select
                   className="select-input" 
                   id="pageSizeSelect" 
                   value={pageSize}
@@ -249,7 +250,7 @@ const AdminQuestions = () => {
                   <option value={15}>15</option>
                   <option value={25}>25</option>
                   <option value={50}>50</option>
-                </select>
+                </Select>
               </div>
 
               {totalStored > 0 && (
@@ -321,8 +322,8 @@ const AdminQuestions = () => {
           </div>
 
           {loading ? (
-            <div style={{ textAlign: 'center', padding: '50px', color: 'var(--muted)' }}>
-              Loading stored questions from database...
+            <div role="status" aria-busy="true" aria-label="Loading stored questions" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-md)', padding: '16px' }}>
+              {[0, 1, 2].map((index) => <Skeleton variant="card" key={index} />)}
             </div>
           ) : questions.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '60px 20px', color: 'var(--muted)' }}>

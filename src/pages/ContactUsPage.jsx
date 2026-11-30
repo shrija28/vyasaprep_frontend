@@ -48,14 +48,14 @@ const ContactUsPage = () => {
       marginBottom: '3rem',
     },
     title: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
       marginBottom: '0.75rem',
     },
     subtitle: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: 'clamp(0.95rem, 2vw, 1.1rem)',
       color: 'var(--color-text-secondary)',
       lineHeight: '1.6',
@@ -67,7 +67,7 @@ const ContactUsPage = () => {
       backgroundColor: 'var(--color-surface)',
       border: '1px solid var(--color-border)',
       borderRadius: '12px',
-      boxShadow: '0 2px 8px rgba(230, 95, 0, 0.04)',
+      boxShadow: '0 2px 8px rgba(196, 81, 26, 0.04)',
     },
     form: {
       display: 'flex',
@@ -77,7 +77,7 @@ const ContactUsPage = () => {
     textarea: {
       width: '100%',
       padding: '0.75rem',
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: '0.95rem',
       border: '1px solid var(--color-border)',
       borderRadius: '8px',
@@ -91,7 +91,7 @@ const ContactUsPage = () => {
     },
     textareaFocus: {
       borderColor: 'var(--color-primary)',
-      boxShadow: '0 0 0 3px rgba(230, 95, 0, 0.1)',
+      boxShadow: '0 0 0 3px rgba(196, 81, 26, 0.1)',
     },
     alert: {
       marginBottom: '1rem',

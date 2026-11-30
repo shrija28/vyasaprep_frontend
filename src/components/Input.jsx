@@ -28,8 +28,11 @@ const Input = ({
 
   const generatedId = useId();
   const inputId = id || generatedId;
+  const errorId = `${inputId}-error`;
+  const helperId = `${inputId}-helper`;
   const isTextarea = type === 'textarea';
   const displayType = type === 'password' && showPassword ? 'text' : type;
+  const describedBy = error ? errorId : helperText ? helperId : undefined;
 
   const inputClasses = `input-field ${error ? 'input-error' : ''} ${className}`.trim();
 
@@ -54,6 +57,9 @@ const Input = ({
             onChange={onChange}
             onBlur={onBlur}
             disabled={disabled}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             rows={rows}
             {...props}
           />
@@ -67,6 +73,9 @@ const Input = ({
             onChange={onChange}
             onBlur={onBlur}
             disabled={disabled}
+            required={required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
             {...props}
           />
         )}
@@ -85,8 +94,8 @@ const Input = ({
         )}
       </div>
 
-      {error && <div className="input-error-text">{error}</div>}
-      {helperText && !error && <div className="input-helper-text">{helperText}</div>}
+      {error && <div id={errorId} className="input-error-text">{error}</div>}
+      {helperText && !error && <div id={helperId} className="input-helper-text">{helperText}</div>}
     </div>
   );
 };

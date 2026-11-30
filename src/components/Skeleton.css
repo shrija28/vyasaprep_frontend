@@ -1,0 +1,211 @@
+.vp-skeleton {
+  --skeleton-base: var(--color-surface-secondary);
+  --skeleton-highlight: var(--color-surface-raised);
+  min-width: 0;
+}
+
+.vp-dashboard-loading {
+  width: 100%;
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+  padding: var(--spacing-lg) clamp(16px, 2vw, 32px) var(--spacing-3xl);
+  box-sizing: border-box;
+}
+
+.vp-skeleton-line,
+.vp-skeleton-block {
+  display: block;
+  background: linear-gradient(90deg, var(--skeleton-base) 20%, var(--skeleton-highlight) 50%, var(--skeleton-base) 80%);
+  background-size: 220% 100%;
+  animation: vp-skeleton-shimmer 1.6s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+}
+
+.vp-skeleton-line {
+  width: 78%;
+  height: 0.7rem;
+  margin-block: 0.55rem;
+}
+
+.vp-skeleton-line-short {
+  width: 42%;
+}
+
+.vp-skeleton-line-medium {
+  width: 62%;
+}
+
+.vp-skeleton-line-long {
+  width: 92%;
+}
+
+.vp-skeleton-line-value {
+  width: 34%;
+  height: 1.5rem;
+}
+
+.vp-skeleton-block {
+  width: 100%;
+  min-height: 2rem;
+}
+
+.vp-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-height: 180px;
+  padding: var(--spacing-lg);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-subtle);
+}
+
+.vp-skeleton-card-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.vp-skeleton-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  border-radius: var(--radius-md);
+}
+
+.vp-skeleton-card-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.vp-skeleton-action {
+  width: 6rem;
+  min-height: 2.25rem;
+  margin-top: auto;
+}
+
+.vp-skeleton-table {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.vp-skeleton-table-row {
+  display: grid;
+  grid-template-columns: repeat(var(--skeleton-columns, 4), minmax(0, 1fr));
+  align-items: center;
+  gap: var(--spacing-md);
+  min-height: 3.25rem;
+  padding-inline: var(--spacing-md);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+.vp-skeleton-table-row:last-child {
+  border-bottom: 0;
+}
+
+.vp-skeleton-table-header {
+  background: var(--color-surface-secondary);
+}
+
+.vp-skeleton-table-row .vp-skeleton-line {
+  width: 85%;
+  height: 0.55rem;
+  margin: 0;
+}
+
+.vp-skeleton-table-row .vp-skeleton-cell-primary {
+  width: 95%;
+}
+
+.vp-skeleton-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  width: 100%;
+}
+
+.vp-skeleton-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-md);
+}
+
+.vp-skeleton-kpi,
+.vp-skeleton-panel {
+  min-width: 0;
+  padding: var(--spacing-lg);
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-subtle);
+}
+
+.vp-skeleton-kpi .vp-skeleton-line {
+  margin-block: 0.4rem;
+}
+
+.vp-skeleton-dashboard-panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--spacing-md);
+}
+
+.vp-skeleton-chart-area {
+  min-height: 12rem;
+  margin-top: var(--spacing-md);
+}
+
+.vp-skeleton-chart-compact .vp-skeleton-chart-area {
+  min-height: 7rem;
+}
+
+@keyframes vp-skeleton-shimmer {
+  to {
+    background-position-x: -220%;
+  }
+}
+
+@media (max-width: 768px) {
+  .vp-dashboard-loading {
+    padding: var(--spacing-md) 16px var(--spacing-2xl);
+  }
+
+  .vp-skeleton-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .vp-skeleton-dashboard-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .vp-skeleton-card,
+  .vp-skeleton-kpi,
+  .vp-skeleton-panel {
+    padding: var(--spacing-md);
+  }
+
+  .vp-skeleton-table-row {
+    gap: var(--spacing-sm);
+    padding-inline: var(--spacing-sm);
+  }
+
+  .vp-skeleton-chart-compact .vp-skeleton-chart-area {
+    min-height: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vp-skeleton-line,
+  .vp-skeleton-block {
+    animation: none;
+  }
+}

@@ -22,6 +22,7 @@
 
 .loading-state-fullpage {
   min-height: 100vh;
+  min-height: 100svh;
   width: 100%;
 }
 
@@ -65,4 +66,10 @@
 
 .loading-state-sm .loading-message {
   font-size: var(--font-size-small);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner {
+    animation: none;
+  }
 }

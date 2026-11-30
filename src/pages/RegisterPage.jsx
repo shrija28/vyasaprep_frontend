@@ -213,18 +213,18 @@ const styles = {
     backgroundColor: 'var(--color-surface)',
     border: '1px solid var(--color-border)',
     borderRadius: '12px',
-    boxShadow: '0 2px 8px rgba(230, 95, 0, 0.04)',
+    boxShadow: '0 2px 8px rgba(196, 81, 26, 0.04)',
   },
   title: {
     fontSize: 'clamp(1.5rem, 4vw, 2rem)',
-    fontFamily: 'Fraunces, serif',
+    fontFamily: 'var(--font-display)',
     fontWeight: '700',
     color: 'var(--color-navy)',
     marginBottom: '0.5rem',
   },
   subtitle: {
     fontSize: 'clamp(0.9rem, 2vw, 1rem)',
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     color: 'var(--color-text-secondary)',
     marginBottom: '1.5rem',
   },
@@ -244,7 +244,7 @@ const styles = {
   },
   joinTypeLabel: {
     fontSize: '0.85rem',
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     fontWeight: '600',
     color: 'var(--color-text-primary)',
   },
@@ -264,7 +264,7 @@ const styles = {
     cursor: 'pointer',
     transition: 'all 0.2s ease',
     fontSize: '0.85rem',
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     backgroundColor: '#FFFFFF',
     minWidth: '0',
   },
@@ -285,7 +285,7 @@ const styles = {
   footer: {
     textAlign: 'center',
     fontSize: '0.9rem',
-    fontFamily: 'Plus Jakarta Sans, sans-serif',
+    fontFamily: 'var(--font-body)',
     color: 'var(--color-text-secondary)',
   },
   link: {

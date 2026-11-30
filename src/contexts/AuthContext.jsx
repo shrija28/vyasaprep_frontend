@@ -1,4 +1,8 @@
 import React, { createContext, useState, useEffect } from 'react';
+import {
+  clearExamCacheForIdentityChange,
+  invalidateStudentExamQuestionCacheForProfile,
+} from '../utils/studentExamQuestionCache';
 
 export const AuthContext = createContext();
 
@@ -14,18 +18,28 @@ export const AuthProvider = ({ children }) => {
         if (token === 'http-only-cookie') {
           localStorage.removeItem('token');
         }
-        const storedUser = localStorage.getItem('user');
+        const storedUserValue = localStorage.getItem('user');
+        const storedUser = storedUserValue ? JSON.parse(storedUserValue) : null;
         if (storedUser) {
-          setUser(JSON.parse(storedUser));
+          setUser(storedUser);
         }
         // Fetch fresh user profile from backend /api/auth/me
         const meRes = await fetch('/api/auth/me', { credentials: 'include' });
         if (meRes.ok) {
           const meData = await meRes.json();
-          if (meData && meData.authenticated !== false) {
+          if (meData?.authenticated) {
+            clearExamCacheForIdentityChange(storedUser, meData);
             localStorage.setItem('user', JSON.stringify(meData));
             setUser(meData);
+          } else {
+            invalidateStudentExamQuestionCacheForProfile(storedUser);
+            localStorage.removeItem('user');
+            setUser(null);
           }
+        } else if (meRes.status === 401 || meRes.status === 403) {
+          invalidateStudentExamQuestionCacheForProfile(storedUser);
+          localStorage.removeItem('user');
+          setUser(null);
         }
       } catch (error) {
         console.error('Auth error', error);
@@ -37,6 +51,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = (userData, token) => {
+    clearExamCacheForIdentityChange(user, userData);
     if (token && token !== 'http-only-cookie') {
       localStorage.setItem('token', token);
     } else {
@@ -47,6 +62,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
+    invalidateStudentExamQuestionCacheForProfile(user);
     try {
       await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
     } catch (e) {

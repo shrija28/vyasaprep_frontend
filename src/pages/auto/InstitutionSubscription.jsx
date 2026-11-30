@@ -8,8 +8,8 @@ const InstitutionSubscription = () => {
       <style dangerouslySetInnerHTML={{ __html: `
               .billing-tbl { width:100%;border-collapse:collapse;font-size:0.85rem; }
               .billing-tbl th { text-align:left;padding:12px 16px;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap; }
-              .billing-tbl td { padding:14px 16px;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle; }
-              .billing-tbl tr:hover td { background:rgba(255,255,255,0.02); }
+              .billing-tbl td { padding:14px 16px;border-bottom:1px solid var(--border);vertical-align:middle; }
+              .billing-tbl tr:hover td { background:var(--color-background); }
               .billing-tbl .amt { font-weight:800;font-size:0.95rem;color:var(--text); }
               .billing-tbl .period { text-transform:capitalize;color:var(--muted2); }
               .billing-tbl .date { color:var(--muted2);white-space:nowrap; }
@@ -23,7 +23,7 @@ const InstitutionSubscription = () => {
               .status-pill.created { background:rgba(37,99,235,0.12);color:#60a5fa; }
               .status-pill.refunded { background:rgba(107,114,128,0.15);color:var(--muted); }
               .billing-tbl .actions-cell { white-space:nowrap; }
-              .billing-tbl .action-link { font-size:0.78rem;color:var(--purple-l,#a78bfa);text-decoration:none;font-weight:600;transition:opacity 0.15s; }
+              .billing-tbl .action-link { font-size:0.78rem;color:var(--purple-l,#C4511A);text-decoration:none;font-weight:600;transition:opacity 0.15s; }
               .billing-tbl .action-link:hover { opacity:0.7; }
               @media(max-width:700px) {
                 .billing-tbl, .billing-tbl thead, .billing-tbl tbody, .billing-tbl th, .billing-tbl td, .billing-tbl tr { display:block;width:100%; }

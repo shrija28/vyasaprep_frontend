@@ -5,7 +5,7 @@
    Ã¢â€¢â€˜                13.1 (responsive 320Ã¢â‚¬â€œ1920px),                         Ã¢â€¢â€˜
    Ã¢â€¢â€˜                13.3 (mobile condensed banner)                        Ã¢â€¢â€˜
    Ã¢â€¢â€˜                                                                      Ã¢â€¢â€˜
-   Ã¢â€¢â€˜  Builds on the dark theme variables defined in style.css.            Ã¢â€¢â€˜
+   Ã¢â€¢â€˜     Builds on the shared warm-light theme variables defined in style.css.            Ã¢â€¢â€˜
    Ã¢â€¢Å¡Ã¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢ÂÃ¢â€¢Â */
 
 /* Ã¢â€â‚¬Ã¢â€â‚¬ Status palette Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
@@ -92,7 +92,7 @@
   justify-content: center;
   padding: 6px;
   flex-shrink: 0;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--color-soft-orange);
 }
 .banner-icon svg {
   width: 100%;
@@ -135,7 +135,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  background: linear-gradient(135deg, var(--purple), var(--blue));
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   border: none;
   border-radius: 8px;
   color: white;
@@ -143,11 +143,11 @@
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.30);
+  box-shadow: 0 2px 10px rgba(196, 81, 26, 0.18);
 }
 .banner-actions .btn-banner-action:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.45);
+  box-shadow: 0 4px 14px rgba(196, 81, 26, 0.24);
 }
 .banner-actions .btn-banner-action:focus-visible {
   outline: 2px solid var(--purple-l);
@@ -313,8 +313,8 @@
   transition: border-color 0.2s ease, background 0.2s ease;
 }
 .banner-details-toggle:hover {
-  border-color: rgba(124, 58, 237, 0.4);
-  background: rgba(124, 58, 237, 0.06);
+  border-color: rgba(196, 81, 26, 0.4);
+  background: rgba(196, 81, 26, 0.06);
 }
 .banner-details-toggle:focus-visible {
   outline: 2px solid var(--purple-l);
@@ -628,7 +628,7 @@
 :root {
   --pa-free:    #22d3ee;   /* cyan  */
   --pa-trial:   #f59e0b;   /* amber */
-  --pa-monthly: #a855f7;   /* purple */
+  --pa-monthly: #C4511A;   /* purple */
   --pa-yearly:  #34d399;   /* green */
 }
 
@@ -665,7 +665,7 @@
 /* Plan-specific border + glow */
 #subscriptionContent[data-plan="free"]    .subscription-plan-card { border-color: rgba(34,211,238,0.22) !important; box-shadow: 0 0 28px rgba(34,211,238,0.08); }
 #subscriptionContent[data-plan="trial"]   .subscription-plan-card { border-color: rgba(245,158,11,0.22) !important; box-shadow: 0 0 28px rgba(245,158,11,0.08); }
-#subscriptionContent[data-plan="monthly"] .subscription-plan-card { border-color: rgba(168,85,247,0.22) !important; box-shadow: 0 0 28px rgba(168,85,247,0.08); }
+#subscriptionContent[data-plan="monthly"] .subscription-plan-card { border-color: rgba(196, 81, 26, 0.22) !important; box-shadow: 0 0 28px rgba(196, 81, 26, 0.08); }
 #subscriptionContent[data-plan="yearly"]  .subscription-plan-card { border-color: rgba(52,211,153,0.22) !important; box-shadow: 0 0 28px rgba(52,211,153,0.08); }
 
 /* â”€â”€ Plan name â€” big, gradient, impactful â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -837,14 +837,14 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(168,85,247,0.12);
+  background: rgba(196, 81, 26, 0.12);
   color: var(--purple-l);
 }
 .sfcard-icon svg { width: 16px; height: 16px; }
 
 #subscriptionContent[data-plan="free"]    .sfcard-icon { background: rgba(34,211,238,0.12); color: var(--pa-free); }
 #subscriptionContent[data-plan="trial"]   .sfcard-icon { background: rgba(245,158,11,0.12); color: var(--pa-trial); }
-#subscriptionContent[data-plan="monthly"] .sfcard-icon { background: rgba(168,85,247,0.12); color: var(--pa-monthly); }
+#subscriptionContent[data-plan="monthly"] .sfcard-icon { background: rgba(196, 81, 26, 0.12); color: var(--pa-monthly); }
 #subscriptionContent[data-plan="yearly"]  .sfcard-icon { background: rgba(52,211,153,0.12); color: var(--pa-yearly); }
 
 .sub-features-card .sfcard-body {
@@ -901,7 +901,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 120% 80% at 100% 0%, rgba(124,58,237,0.06) 0%, transparent 70%);
+  background: radial-gradient(ellipse 120% 80% at 100% 0%, rgba(196, 81, 26, 0.05) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -946,11 +946,11 @@
 .cta-btn:hover { transform: translateY(-1px); }
 
 .cta-btn.cta-upgrade {
-  background: linear-gradient(135deg, var(--purple), var(--blue));
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
   color: #fff;
-  box-shadow: 0 4px 14px rgba(124,58,237,0.28);
+  box-shadow: 0 4px 14px rgba(196, 81, 26, 0.2);
 }
-.cta-btn.cta-upgrade:hover { box-shadow: 0 6px 20px rgba(124,58,237,0.42); }
+.cta-btn.cta-upgrade:hover { box-shadow: 0 6px 20px rgba(196, 81, 26, 0.28); }
 
 .cta-btn.cta-yearly {
   background: linear-gradient(135deg, var(--green), #10b981);
@@ -1016,7 +1016,7 @@
 
 .billing-table tbody tr:last-child td { border-bottom: none; }
 
-.billing-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+.billing-table tbody tr:hover td { background: var(--color-background); }
 
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
@@ -1100,8 +1100,8 @@
   flex-direction: column;
   gap: 12px;
   padding: 20px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   margin-top: 16px;
 }
@@ -1116,13 +1116,13 @@
 .sub-plan-selection-card .sfcard-header h3 {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
   margin: 0 0 2px;
 }
 
 .sub-plan-selection-card .sfcard-header p {
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -1133,12 +1133,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(168, 85, 247, 0.15);
+  background: var(--color-soft-orange);
   border-radius: 6px;
 }
 
 .sub-plan-selection-card .sfcard-icon.purple {
-  color: #a855f7;
+  color: var(--color-primary);
 }
 
 .sub-plan-selection-card .sfcard-icon svg {
@@ -1162,16 +1162,16 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: var(--color-surface-secondary);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   text-align: center;
   transition: all 0.2s ease;
 }
 
 .plan-option:hover {
-  background: rgba(0, 0, 0, 0.3);
-  border-color: rgba(255, 255, 255, 0.15);
+  background: var(--color-surface);
+  border-color: var(--color-primary);
 }
 
 .plan-info {
@@ -1186,13 +1186,13 @@
 .plan-name {
   font-size: 0.85rem;
   font-weight: 700;
-  color: #fff;
+  color: var(--color-text-primary);
   line-height: 1.3;
 }
 
 .plan-price {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--color-text-secondary);
   font-weight: 600;
 }
 
@@ -1212,53 +1212,53 @@
   text-overflow: ellipsis;
 }
 
-/* Enabled State - Blue */
+/* Enabled State - Primary */
 .plan-btn.btn-enabled {
-  background: linear-gradient(135deg, #667eea 0%, #5568d3 100%);
-  border-color: #667eea;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border-color: var(--color-primary);
   color: #fff;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
+  box-shadow: 0 2px 8px rgba(196, 81, 26, 0.2);
 }
 
 .plan-btn.btn-enabled:hover:not(:disabled) {
-  background: linear-gradient(135deg, #5568d3 0%, #4657c2 100%);
-  border-color: #5568d3;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-primary-active) 100%);
+  border-color: var(--color-primary-hover);
+  box-shadow: 0 4px 12px rgba(196, 81, 26, 0.28);
   transform: translateY(-1px);
 }
 
 .plan-btn.btn-enabled:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 2px 6px rgba(196, 81, 26, 0.22);
 }
 
 /* Disabled State - Gray */
 .plan-btn.btn-disabled {
-  background: #f5f5f5;
-  border-color: #e5e5e5;
-  color: #999;
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
+  color: var(--color-text-secondary);
   cursor: not-allowed;
   opacity: 0.6;
 }
 
 .plan-btn.btn-disabled:hover {
-  background: #f5f5f5;
-  border-color: #e5e5e5;
+  background: var(--color-surface-secondary);
+  border-color: var(--color-border);
 }
 
 /* Current Plan State - Green */
 .plan-btn.btn-current {
-  background: linear-gradient(135deg, #28a745 0%, #228e3d 100%);
-  border-color: #28a745;
+  background: var(--color-success-dark);
+  border-color: var(--color-success);
   color: #fff;
   cursor: not-allowed;
   opacity: 0.85;
-  box-shadow: 0 2px 8px rgba(40, 167, 69, 0.25);
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.18);
 }
 
 .plan-btn.btn-current:hover {
-  background: linear-gradient(135deg, #28a745 0%, #228e3d 100%);
-  border-color: #28a745;
+  background: var(--color-success-dark);
+  border-color: var(--color-success);
 }
 
 /* Loading State */
@@ -1285,7 +1285,7 @@
 
 /* Focus Styles for Accessibility */
 .plan-btn:focus-visible {
-  outline: 2px solid #667eea;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 

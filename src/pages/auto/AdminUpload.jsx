@@ -1,5 +1,6 @@
 ﻿import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import { Select } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 import { TrashIcon } from '../../components/icons';
 import { clearAdminCache } from '../../utils/adminCache';
@@ -156,7 +157,7 @@ const AdminUpload = () => {
         __html: `
         .admin-upload-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-upload-wrap h2,.admin-upload-wrap h3 { color:#0f172a !important; }
-        .admin-upload-wrap .section-sub { color:#475569 !important; }
+        .admin-upload-wrap .section-sub { color:#52525B !important; }
         .admin-upload-wrap .section-card { min-width:0; }
         .admin-upload-wrap .file-grid span { min-width:0;overflow-wrap:anywhere;word-break:break-word; }
         @media (max-width:900px) {
@@ -203,21 +204,21 @@ const AdminUpload = () => {
 
             <div style={{ "marginBottom": "16px" }}>
               <label htmlFor="subjectSelect" style={{ "display": "block", "marginBottom": "6px", "fontSize": "0.85rem", "color": "var(--muted2)" }}>Subject <span style={{ "color": "var(--red)" }}>*</span></label>
-              <select id="subjectSelect" className="text-input" required value={subject} onChange={(e) => setSubject(e.target.value)}>
+              <Select id="subjectSelect" className="text-input" required value={subject} onChange={(e) => setSubject(e.target.value)}>
                 <option value="" disabled>Select a subject</option>
                 <option value="Biology">Biology</option>
                 <option value="Physics">Physics</option>
                 <option value="Chemistry">Chemistry</option>
                 <option value="Mathematics">Mathematics</option>
-              </select>
+              </Select>
             </div>
 
             <div style={{ "marginBottom": "16px" }}>
               <label htmlFor="fileTypeSelect" style={{ "display": "block", "marginBottom": "6px", "fontSize": "0.85rem", "color": "var(--muted2)" }}>Document Type <span style={{ "color": "var(--red)" }}>*</span></label>
-              <select id="fileTypeSelect" className="text-input" required value={docType} onChange={(e) => setDocType(e.target.value)}>
+              <Select id="fileTypeSelect" className="text-input" required value={docType} onChange={(e) => setDocType(e.target.value)}>
                 <option value="question_paper">Question Paper (PYQ)</option>
                 <option value="textbook">Textbook (NCERT / State Board)</option>
-              </select>
+              </Select>
             </div>
 
             <div className="drop-zone" id="dropZone" onClick={handleDropZoneClick} style={{ cursor: 'pointer' }}>

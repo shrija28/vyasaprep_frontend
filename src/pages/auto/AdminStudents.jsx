@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Skeleton } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminStudents = () => {
@@ -54,7 +55,7 @@ const AdminStudents = () => {
         .main-wrap { max-width: 100%; }
         .admin-students-wrap { width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
         .admin-students-wrap h1,.admin-students-wrap h2 { color:#0f172a !important; }
-        .admin-students-wrap .section-sub,.admin-students-wrap > div:first-child p { color:#475569 !important; }
+        .admin-students-wrap .section-sub,.admin-students-wrap > div:first-child p { color:#52525B !important; }
         .tab-group { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border); }
         .tab-group { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
         .tab-group::-webkit-scrollbar { display:none; }
@@ -67,7 +68,7 @@ const AdminStudents = () => {
         .student-mobile-card { padding:14px 16px;border-bottom:1px solid var(--border); }
         .student-mobile-card:last-child { border-bottom:none; }
         .student-mobile-row { display:flex;justify-content:space-between;gap:12px;line-height:1.4; }
-        .student-mobile-label { color:#64748b;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em; }
+        .student-mobile-label { color:#52525B;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.04em; }
         .student-mobile-value { color:#0f172a;text-align:right;overflow-wrap:anywhere;word-break:break-word; }
         .sub-badge { display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; }
         .sub-badge.active { background: rgba(5, 150, 105, 0.15); color: var(--green-l); }
@@ -128,7 +129,7 @@ const AdminStudents = () => {
         <div className="section-card">
           <div className="section-card-header" style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', width: '100%', marginBottom: '16px' }}>
-              <div className="section-icon" style={{ background: 'linear-gradient(135deg,rgba(230,95,0,0.12),rgba(255,240,227,0.8))' }}>
+              <div className="section-icon" style={{ background: 'linear-gradient(135deg,rgba(196, 81, 26, 0.12),rgba(255,240,227,0.8))' }}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
               </div>
               <div style={{ flex: '1' }}>
@@ -159,12 +160,18 @@ const AdminStudents = () => {
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>Loading students...</td></tr>
+                    <tr>
+                      <td colSpan="6" style={{ padding: 0 }}>
+                        <div role="status" aria-busy="true" aria-label="Loading students">
+                          <Skeleton variant="table" rows={5} columns={6} />
+                        </div>
+                      </td>
+                    </tr>
                   ) : filteredStudents.length === 0 ? (
                     <tr><td colSpan="6" style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No students recorded yet.</td></tr>
                   ) : (
                     filteredStudents.map((stu, i) => (
-                      <tr key={stu.id || i} style={{ borderBottom: '1px solid rgba(255,255,255,0.04)' }}>
+                      <tr key={stu.id || i} style={{ borderBottom: '1px solid var(--border)' }}>
                         <td style={{ padding: '12px 16px', fontWeight: 600 }}>{stu.display_name || stu.name || 'Student'}</td>
                         <td style={{ padding: '12px 16px', fontFamily: 'monospace', color: 'var(--color-primary)' }}>{stu.kcet_student_id || stu.student_id || '—'}</td>
                         <td style={{ padding: '12px 16px', color: 'var(--muted)' }}>{stu.email || '—'}</td>
@@ -180,7 +187,11 @@ const AdminStudents = () => {
               </table>
             </div>
             <div className="student-mobile-list">
-              {loading ? <div style={{ color: 'var(--muted)', textAlign: 'center', padding: '40px 16px' }}>Loading students...</div> : filteredStudents.length === 0 ? <div style={{ color: 'var(--muted)', textAlign: 'center', padding: '40px 16px' }}>No students recorded yet.</div> : filteredStudents.map((stu, i) => (
+              {loading ? (
+                <div role="status" aria-busy="true" aria-label="Loading student cards">
+                  <Skeleton variant="card" />
+                </div>
+              ) : filteredStudents.length === 0 ? <div style={{ color: 'var(--muted)', textAlign: 'center', padding: '40px 16px' }}>No students recorded yet.</div> : filteredStudents.map((stu, i) => (
                 <div className="student-mobile-card" key={stu.id || `mobile-${i}`}>
                   <div className="student-mobile-row"><strong className="student-mobile-value">{stu.display_name || stu.name || 'Student'}</strong><span className="sub-badge active">Free access</span></div>
                   <div className="student-mobile-row"><span className="student-mobile-label">Student ID</span><span className="student-mobile-value">{stu.kcet_student_id || stu.student_id || '—'}</span></div>

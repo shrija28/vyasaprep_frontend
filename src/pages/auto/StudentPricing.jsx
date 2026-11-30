@@ -117,7 +117,7 @@ const StudentPricing = () => {
       <main style={{ paddingBottom: '60px' }}>
         <div className="ph" style={{ textAlign: 'center', padding: '52px 20px 32px' }}>
           <h1 style={{ fontSize: '2.4rem', fontWeight: 900, marginBottom: '10px' }}>
-            Unlock Your <span style={{ background: 'linear-gradient(90deg,#a78bfa,#60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>KCET Success</span>
+            Unlock Your <span style={{ background: 'linear-gradient(90deg,#C4511A,#60a5fa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>KCET Success</span>
           </h1>
           <p style={{ color: 'var(--muted)', fontSize: '1rem', margin: 0 }}>
             Choose the plan that fits your preparation style. Start free, upgrade anytime.
@@ -129,7 +129,7 @@ const StudentPricing = () => {
           {PLANS.map((plan) => (
             <div key={plan.key} className={`pc ${plan.featured ? 'featured' : ''}`} style={{ background: 'var(--card)', border: plan.featured ? '2px solid var(--purple-l)' : '1px solid var(--border)', borderRadius: '16px', padding: '28px 22px', display: 'flex', flexDirection: 'column', position: 'relative' }}>
               {plan.badge && (
-                <span className={`pc-badge ${plan.badgeClass}`} style={{ position: 'absolute', top: '-13px', left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(90deg,#a78bfa,#60a5fa)', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '4px 14px', borderRadius: '20px', whiteSpace: 'nowrap' }}>
+                <span className={`pc-badge ${plan.badgeClass}`} style={{ position: 'absolute', top: '-13px', left: '50%', transform: 'translateX(-50%)', background: 'linear-gradient(90deg,#C4511A,#60a5fa)', color: '#fff', fontSize: '0.72rem', fontWeight: 800, padding: '4px 14px', borderRadius: '20px', whiteSpace: 'nowrap' }}>
                   {plan.badge}
                 </span>
               )}
@@ -169,7 +169,7 @@ const StudentPricing = () => {
                 className={`pc-cta ${plan.ctaClass}`}
                 disabled={plan.disabled}
                 onClick={() => handleSelectPlan(plan)}
-                style={{ width: '100%', padding: '12px', borderRadius: '10px', fontSize: '0.92rem', fontWeight: 700, cursor: plan.disabled ? 'default' : 'pointer', border: 'none', background: plan.disabled ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg,#a78bfa,#6366f1)', color: '#fff' }}
+                style={{ width: '100%', padding: '12px', borderRadius: '10px', fontSize: '0.92rem', fontWeight: 700, cursor: plan.disabled ? 'default' : 'pointer', border: 'none', background: plan.disabled ? 'rgba(255,255,255,0.06)' : 'linear-gradient(135deg,#C4511A,#A83F0F)', color: '#fff' }}
               >
                 {plan.ctaLabel}
               </button>
@@ -206,7 +206,7 @@ const StudentPricing = () => {
             </div>
 
             {statusMsg && (
-              <div style={{ padding: '10px 14px', borderRadius: '8px', background: statusMsg.includes('successful') ? 'rgba(5,150,105,0.15)' : 'rgba(124,58,237,0.15)', color: statusMsg.includes('successful') ? 'var(--green-l)' : 'var(--purple-l)', fontSize: '0.85rem', marginBottom: '16px', textAlign: 'center' }}>
+              <div style={{ padding: '10px 14px', borderRadius: '8px', background: statusMsg.includes('successful') ? 'rgba(5,150,105,0.15)' : 'rgba(196, 81, 26, 0.15)', color: statusMsg.includes('successful') ? 'var(--green-l)' : 'var(--purple-l)', fontSize: '0.85rem', marginBottom: '16px', textAlign: 'center' }}>
                 {statusMsg}
               </div>
             )}
@@ -225,7 +225,7 @@ const StudentPricing = () => {
                 className="pc-cta primary"
                 disabled={processing}
                 onClick={handlePayNow}
-                style={{ flex: 2, padding: '12px', borderRadius: '8px', background: 'linear-gradient(135deg,#a78bfa,#6366f1)', border: 'none', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
+                style={{ flex: 2, padding: '12px', borderRadius: '8px', background: 'linear-gradient(135deg,#C4511A,#A83F0F)', border: 'none', color: '#fff', fontWeight: 700, cursor: 'pointer' }}
               >
                 {processing ? 'Processing...' : 'Pay Now →'}
               </button>

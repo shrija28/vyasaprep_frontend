@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Select, Skeleton } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminSyllabus = () => {
@@ -47,10 +48,10 @@ const AdminSyllabus = () => {
       <style dangerouslySetInnerHTML={{ __html: `
     .admin-syllabus-wrap { width:100%;max-width:100%;box-sizing:border-box;min-width:0;overflow:hidden; }
     .admin-syllabus-wrap h2,.admin-syllabus-wrap h3 { color:#0f172a !important; }
-    .admin-syllabus-wrap .section-sub { color:#475569 !important; }
+    .admin-syllabus-wrap .section-sub { color:#52525B !important; }
     .admin-syllabus-wrap .table-scroll { width:100%;max-width:100%;overflow-x:auto; }
     .badge-1puc { background:rgba(37,99,235,0.15);color:#60a5fa; }
-    .badge-2puc { background:rgba(230,95,0,0.12);color:var(--color-primary); }
+    .badge-2puc { background:rgba(196, 81, 26, 0.12);color:var(--color-primary); }
     .badge-inactive { background:rgba(107,114,128,0.15);color:var(--muted); }
     .syllabus-table td { white-space:normal;word-break:break-word;overflow-wrap:anywhere;vertical-align:top; }
     .syllabus-table th { white-space:nowrap; }
@@ -104,7 +105,7 @@ const AdminSyllabus = () => {
     
     <div className="section-card">
       <div className="section-card-header">
-        <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(230,95,0,0.12),rgba(255,240,227,0.8))"}}>
+        <div className="section-icon" style={{"background":"linear-gradient(135deg,rgba(196, 81, 26, 0.12),rgba(255,240,227,0.8))"}}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
         </div>
         <div>
@@ -126,27 +127,27 @@ const AdminSyllabus = () => {
         
         {error && <div role="alert" style={{ marginBottom: '16px', padding: '10px 14px', borderRadius: '8px', background: 'rgba(220,38,38,0.1)', border: '1px solid #dc2626', color: '#991b1b', fontSize: '0.85rem' }}>{error}</div>}
         <div id="countTiles" style={{"display":"grid","gridTemplateColumns":"repeat(auto-fit,minmax(140px,1fr))","gap":"10px","marginBottom":"16px"}}>
-          {loading ? <div style={{"textAlign":"center","color":"var(--muted)","padding":"16px"}}>Loading syllabus chapters...</div> : error ? null : <>
-            <div style={{ textAlign: 'center', padding: '16px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '8px' }}><strong style={{ fontSize: '1.5rem', color: '#0f172a' }}>{chapters.length}</strong><div style={{ color: '#475569', fontSize: '0.75rem' }}>Total Chapters</div></div>
-            {Object.entries(subjectCounts).map(([name, count]) => <div key={name} style={{ textAlign: 'center', padding: '16px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '8px' }}><strong style={{ fontSize: '1.5rem', color: '#0f172a' }}>{count}</strong><div style={{ color: '#475569', fontSize: '0.75rem' }}>{name}</div></div>)}
+          {loading ? [0, 1, 2, 3].map((index) => <Skeleton variant="kpi" key={index} />) : error ? null : <>
+            <div style={{ textAlign: 'center', padding: '16px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '8px' }}><strong style={{ fontSize: '1.5rem', color: '#0f172a' }}>{chapters.length}</strong><div style={{ color: '#52525B', fontSize: '0.75rem' }}>Total Chapters</div></div>
+            {Object.entries(subjectCounts).map(([name, count]) => <div key={name} style={{ textAlign: 'center', padding: '16px', background: 'var(--card-bg)', border: '1px solid var(--border)', borderRadius: '8px' }}><strong style={{ fontSize: '1.5rem', color: '#0f172a' }}>{count}</strong><div style={{ color: '#52525B', fontSize: '0.75rem' }}>{name}</div></div>)}
           </>}
         </div>
         
         <div className="filter-row" style={{"display":"flex","gap":"12px","flexWrap":"wrap","marginBottom":"16px"}}>
           <div className="input-group" style={{"margin":"0"}}>
             <label className="input-label" htmlFor="filterSubject">Subject</label>
-            <select id="filterSubject" className="text-input" value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)} disabled={loading}>
+            <Select id="filterSubject" className="text-input" value={filterSubject} onChange={(e) => setFilterSubject(e.target.value)} disabled={loading}>
               <option value="">All Subjects</option>
               <option>Biology</option><option>Chemistry</option>
               <option>Mathematics</option><option>Physics</option>
-            </select>
+            </Select>
           </div>
           <div className="input-group" style={{"margin":"0"}}>
             <label className="input-label" htmlFor="filterPUC">PUC Year</label>
-            <select id="filterPUC" className="text-input" value={filterPuc} onChange={(e) => setFilterPuc(e.target.value)} disabled={loading}>
+            <Select id="filterPUC" className="text-input" value={filterPuc} onChange={(e) => setFilterPuc(e.target.value)} disabled={loading}>
               <option value="">Both PUC</option>
               <option>1st PUC</option><option>2nd PUC</option>
-            </select>
+            </Select>
           </div>
         </div>
       </div>
@@ -167,12 +168,20 @@ const AdminSyllabus = () => {
               </tr>
             </thead>
             <tbody id="topicTableBody">
-              {loading ? <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>Loading syllabus chapters...</td></tr> : error ? <tr><td colSpan="7" style={{ textAlign: 'center', color: '#991b1b', padding: '40px' }}>Unable to load syllabus chapters. Please try again.</td></tr> : filteredChapters.length === 0 ? <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No syllabus chapters found.</td></tr> : filteredChapters.map((chapter, index) => <tr key={chapter.id || `${chapter.subject}-${chapter.puc_year}-${chapter.chapter_number}-${index}`}><td>{index + 1}</td><td>{chapter.subject}</td><td>{chapter.puc_year}</td><td>{chapter.chapter_number || '—'}</td><td>{chapter.chapter_name || '—'}</td><td>{chapter.description || '—'}</td><td><span className={`topic-badge ${chapter.is_active === false ? 'badge-inactive' : 'badge-1puc'}`}>{chapter.is_active === false ? 'Inactive' : 'Active'}</span></td></tr>)}
+              {loading ? (
+                <tr>
+                  <td colSpan="7" style={{ padding: 0 }}>
+                    <div role="status" aria-busy="true" aria-label="Loading syllabus chapters">
+                      <Skeleton variant="table" rows={5} columns={7} />
+                    </div>
+                  </td>
+                </tr>
+              ) : error ? <tr><td colSpan="7" style={{ textAlign: 'center', color: '#991b1b', padding: '40px' }}>Unable to load syllabus chapters. Please try again.</td></tr> : filteredChapters.length === 0 ? <tr><td colSpan="7" style={{ textAlign: 'center', color: 'var(--muted)', padding: '40px' }}>No syllabus chapters found.</td></tr> : filteredChapters.map((chapter, index) => <tr key={chapter.id || `${chapter.subject}-${chapter.puc_year}-${chapter.chapter_number}-${index}`}><td>{index + 1}</td><td>{chapter.subject}</td><td>{chapter.puc_year}</td><td>{chapter.chapter_number || '—'}</td><td>{chapter.chapter_name || '—'}</td><td>{chapter.description || '—'}</td><td><span className={`topic-badge ${chapter.is_active === false ? 'badge-inactive' : 'badge-1puc'}`}>{chapter.is_active === false ? 'Inactive' : 'Active'}</span></td></tr>)}
             </tbody>
           </table>
         </div>
         <div style={{"padding":"12px 20px","borderTop":"1px solid var(--border)"}}>
-          <span id="tableFooter" style={{"fontSize":"0.82rem","color":"var(--muted)"}}>{loading ? 'Loading syllabus chapters...' : error ? 'Syllabus data unavailable.' : `Showing ${filteredChapters.length} of ${chapters.length} chapters`}</span>
+          <span id="tableFooter" style={{"fontSize":"0.82rem","color":"var(--muted)"}}>{loading ? '' : error ? 'Syllabus data unavailable.' : `Showing ${filteredChapters.length} of ${chapters.length} chapters`}</span>
         </div>
       </div>
     </div>
@@ -185,18 +194,18 @@ const AdminSyllabus = () => {
       <div style={{"display":"flex","flexDirection":"column","gap":"14px"}}>
         <div className="input-group" style={{"margin":"0"}}>
           <label className="input-label" htmlFor="mSubject">Subject *</label>
-          <select id="mSubject" className="text-input">
+          <Select id="mSubject" className="text-input">
             <option value="">Select…</option>
             <option>Biology</option><option>Chemistry</option>
             <option>Mathematics</option><option>Physics</option>
-          </select>
+          </Select>
         </div>
         <div className="input-group" style={{"margin":"0"}}>
           <label className="input-label" htmlFor="mPUC">PUC Year *</label>
-          <select id="mPUC" className="text-input">
+          <Select id="mPUC" className="text-input">
             <option value="">Select…</option>
             <option>1st PUC</option><option>2nd PUC</option>
-          </select>
+          </Select>
         </div>
         <div style={{"display":"flex","gap":"12px"}}>
           <div className="input-group" style={{"margin":"0","flex":"1"}}>

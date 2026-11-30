@@ -20,7 +20,7 @@ const LandingPage = () => {
       margin: '0 auto',
     },
     heroTitle: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(2rem, 5vw, 3.5rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
@@ -32,7 +32,7 @@ const LandingPage = () => {
       color: 'var(--color-primary)',
     },
     heroSubtitle: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: 'clamp(1rem, 2vw, 1.25rem)',
       color: 'var(--color-text-secondary)',
       marginBottom: '2rem',
@@ -54,7 +54,7 @@ const LandingPage = () => {
       width: '100%',
     },
     sectionTitle: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
@@ -75,7 +75,7 @@ const LandingPage = () => {
       transition: 'all 0.3s ease',
     },
     featureCardHover: {
-      boxShadow: '0 4px 12px rgba(230, 95, 0, 0.08)',
+      boxShadow: '0 4px 12px rgba(196, 81, 26, 0.08)',
       transform: 'translateY(-2px)',
     },
     featureIcon: {
@@ -83,14 +83,14 @@ const LandingPage = () => {
       marginBottom: '1rem',
     },
     featureTitle: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(1rem, 2vw, 1.25rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
       marginBottom: '0.5rem',
     },
     featureDescription: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: '0.95rem',
       color: 'var(--color-text-secondary)',
       lineHeight: '1.6',
@@ -123,14 +123,14 @@ const LandingPage = () => {
       marginBottom: '1rem',
     },
     subjectName: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(1rem, 2vw, 1.25rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
       marginBottom: '0.5rem',
     },
     subjectDesc: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: '0.9rem',
       color: 'var(--color-text-secondary)',
     },
@@ -144,14 +144,14 @@ const LandingPage = () => {
       borderTop: '1px solid var(--color-light-orange)',
     },
     ctaTitle: {
-      fontFamily: 'Fraunces, serif',
+      fontFamily: 'var(--font-display)',
       fontSize: 'clamp(1.75rem, 4vw, 2.5rem)',
       fontWeight: '700',
       color: 'var(--color-navy)',
       marginBottom: '1rem',
     },
     ctaSubtitle: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: 'clamp(0.95rem, 2vw, 1.1rem)',
       color: 'var(--color-text-secondary)',
       marginBottom: '2rem',
@@ -173,7 +173,7 @@ const LandingPage = () => {
       borderTop: '1px solid var(--color-surface-secondary)',
     },
     footerText: {
-      fontFamily: 'Plus Jakarta Sans, sans-serif',
+      fontFamily: 'var(--font-body)',
       fontSize: '0.9rem',
       lineHeight: '1.6',
     },

@@ -91,45 +91,45 @@
 /* ── Variants ──────────────────────────────────────────────────────────── */
 
 .alert-success {
-  background: #ECFDF3;
-  border-color: #15803D;
-  color: #166534;
+  background: var(--color-success-light);
+  border-color: var(--color-success);
+  color: var(--color-success-dark);
 }
 
 .alert-success .alert-icon {
-  background: #15803D;
+  background: var(--color-success-dark);
   color: white;
 }
 
 .alert-error {
-  background: #FEF2F2;
-  border-color: #B91C1C;
-  color: #991B1B;
+  background: var(--color-error-light);
+  border-color: var(--color-error);
+  color: var(--color-error-dark);
 }
 
 .alert-error .alert-icon {
-  background: #B91C1C;
+  background: var(--color-error);
   color: white;
 }
 
 .alert-warning {
-  background: #FFFBEB;
-  border-color: #B45309;
-  color: #78350F;
+  background: var(--color-warning-light);
+  border-color: var(--color-warning);
+  color: var(--color-warning-dark);
 }
 
 .alert-warning .alert-icon {
-  background: #B45309;
+  background: var(--color-warning-dark);
   color: white;
 }
 
 .alert-info {
-  background: #EFF6FF;
-  border-color: #1D4ED8;
-  color: #1E3A5F;
+  background: var(--color-info-light);
+  border-color: var(--color-info);
+  color: var(--color-info-dark);
 }
 
 .alert-info .alert-icon {
-  background: #1D4ED8;
+  background: var(--color-info-dark);
   color: white;
 }
