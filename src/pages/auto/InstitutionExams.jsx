@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { getStoredExams, saveStoredExams, addStoredExam, deleteStoredExam, subscribeToExamChanges } from '../../utils/examStore';
 import Alert from '../../components/Alert';
 import Modal from '../../components/Modal';
-import { Select, Skeleton } from '../../components';
-import { AnalyticsIcon, CrossIcon, EyeIcon, TrashIcon } from '../../components/icons';
+import { CustomDropdown, Select, Skeleton } from '../../components';
+import { AnalyticsIcon, EyeIcon, TrashIcon } from '../../components/icons';
 
 const InstitutionExams = () => {
   const [exams, setExams] = useState(getStoredExams());
@@ -19,7 +20,6 @@ const InstitutionExams = () => {
   // Form State
   const [examName, setExamName] = useState('');
   const [subject, setSubject] = useState('Mathematics');
-  const [batchId, setBatchId] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(60);
   const [totalMarks, setTotalMarks] = useState(60);
   const [questionCount, setQuestionCount] = useState(60);
@@ -189,6 +189,20 @@ const InstitutionExams = () => {
   const [loadingQuestions, setLoadingQuestions] = useState(false);
   const [activeSetIndex, setActiveSetIndex] = useState(0);
 
+  useEffect(() => {
+    if (!viewingQuestionsExam) return undefined;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [viewingQuestionsExam]);
+
   const fetchExamQuestions = async (examId) => {
     setLoadingQuestions(true);
     setFeedback(null);
@@ -288,7 +302,7 @@ const InstitutionExams = () => {
       exam_name: examName.trim(),
       name: examName.trim(),
       subject: subject,
-      batch_id: batchId || null,
+      batch_id: null,
       duration_minutes: Number(durationMinutes) || 60,
       total_marks: Number(totalMarks) || 60,
       question_count: Number(questionCount) || 60,
@@ -434,7 +448,7 @@ const InstitutionExams = () => {
               Weekly Test <span className="institution-page-title-accent">Builder</span>
             </h1>
             <p className="institution-page-sub">
-              Create custom weekly exams, schedule time windows, and assign them directly to batches
+              Create custom weekly exams, schedule time windows, and publish them for your students
             </p>
           </div>
           <div className="institution-page-actions">
@@ -491,19 +505,15 @@ const InstitutionExams = () => {
                 </div>
 
                 <div>
-                  <label className="input-label" htmlFor="subject">Subject *</label>
-                  <Select
+                  <CustomDropdown
                     id="subject"
-                    className="text-input"
+                    label="Subject"
+                    required
                     value={subject}
-                    onChange={(e) => setSubject(e.target.value)}
-                    style={{ width: '100%' }}
-                  >
-                    <option value="Mathematics">Mathematics</option>
-                    <option value="Biology">Biology</option>
-                    <option value="Physics">Physics</option>
-                    <option value="Chemistry">Chemistry</option>
-                  </Select>
+                    onChange={setSubject}
+                    options={['Mathematics', 'Biology', 'Physics', 'Chemistry']}
+                    placeholder="Select Subject"
+                  />
                 </div>
 
                 <div>
@@ -534,20 +544,6 @@ const InstitutionExams = () => {
                     onChange={(e) => setScheduledStart(e.target.value)}
                     style={{ width: '100%' }}
                   />
-                </div>
-
-                <div>
-                  <label className="input-label" htmlFor="batch">Batch / Group</label>
-                  <Select
-                    id="batch"
-                    className="text-input"
-                    value={batchId}
-                    onChange={(e) => setBatchId(e.target.value)}
-                    style={{ width: '100%' }}
-                  >
-                    <option value="">All institution students</option>
-                    {batches.map((batch) => <option key={batch.batch_id} value={batch.batch_id}>{batch.name}</option>)}
-                  </Select>
                 </div>
 
                 <div>
@@ -627,8 +623,10 @@ const InstitutionExams = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredExams.map((exam) => (
-                      <tr key={exam.exam_id}>
+                    {filteredExams.map((exam) => {
+                      const targetExamId = exam.exam_id ?? exam.id;
+                      return (
+                      <tr key={targetExamId}>
                         <td>
                           <div className="institution-exams-name">
                             {exam.exam_name || 'Weekly Exam'}
@@ -674,7 +672,7 @@ const InstitutionExams = () => {
                               View Questions
                             </button>
                             <Link
-                              to={`/institution/analytics?exam_id=${exam.exam_id}`}
+                              to={targetExamId ? `/institution/analytics?exam_id=${encodeURIComponent(targetExamId)}` : '/institution/analytics'}
                               className="institution-exam-action institution-exam-action-results"
                             >
                               <AnalyticsIcon size={14} />
@@ -692,7 +690,8 @@ const InstitutionExams = () => {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -747,128 +746,82 @@ const InstitutionExams = () => {
       </Modal>
 
       {/* View Exam Questions Modal */}
-      {viewingQuestionsExam && (
+      {viewingQuestionsExam && createPortal(
         <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: 'rgba(0,0,0,0.75)',
-            backdropFilter: 'blur(6px)',
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '20px'
-          }}
+          className="institution-preview-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="previewExamQuestionsTitle"
           onClick={() => setViewingQuestionsExam(null)}
         >
           <div
-            className="section-card"
-            style={{
-              maxWidth: '850px',
-              width: '100%',
-              maxHeight: '85vh',
-              display: 'flex',
-              flexDirection: 'column',
-              overflow: 'hidden',
-              padding: '0',
-              borderRadius: '16px',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.5)'
-            }}
+            className="institution-preview-modal"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--border)', background: 'var(--s2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' }}>
-                  <h2 style={{ fontSize: '1.2rem', margin: 0, color: 'var(--text)' }}>{viewingQuestionsExam.exam_name}</h2>
-                  <span style={{ fontSize: '0.75rem', padding: '2px 8px', borderRadius: '4px', background: 'rgba(196, 81, 26, 0.15)', color: 'var(--color-primary)', fontWeight: 600 }}>
-                    {viewingQuestionsExam.subject}
-                  </span>
-                </div>
-                <p style={{ margin: 0, fontSize: '0.82rem', color: 'var(--muted)' }}>
-                  {viewingQuestionsExam.duration_minutes} Minutes • {viewingQuestionsExam.total_marks} Marks • Only these questions are visible to students taking this test
-                </p>
+            <div className="institution-preview-header">
+              <div className="institution-preview-title-row">
+                <h2 id="previewExamQuestionsTitle" className="institution-preview-title">
+                  {viewingQuestionsExam.exam_name}
+                </h2>
+                <span className="institution-preview-subject">
+                  {viewingQuestionsExam.subject}
+                </span>
               </div>
-              <button
-                type="button"
-                aria-label="Close exam questions"
-                title="Close exam questions"
-                onClick={() => setViewingQuestionsExam(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', padding: '6px' }}
-              >
-                <CrossIcon size={18} />
-              </button>
+              <p className="institution-preview-subtitle">
+                Only these questions are visible to students taking this test
+              </p>
             </div>
 
             {/* Set Selector Tabs */}
-            <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', background: 'var(--s1)', padding: '0 24px' }}>
-              {(viewingQuestionsExam.sets || []).map((setObj, idx) => (
-                <button
-                  key={setObj.set_label || idx}
-                  onClick={() => setActiveSetIndex(idx)}
-                  style={{
-                    padding: '12px 20px',
-                    border: 'none',
-                    background: 'transparent',
-                    borderBottom: activeSetIndex === idx ? '2px solid var(--color-primary)' : '2px solid transparent',
-                    color: activeSetIndex === idx ? 'var(--color-primary)' : 'var(--muted)',
-                    fontWeight: activeSetIndex === idx ? 700 : 500,
-                    fontSize: '0.88rem',
-                    cursor: 'pointer'
-                  }}
-                >
-                  Set {setObj.set_label} ({setObj.question_count} Qs)
-                </button>
-              ))}
+            <div className="institution-preview-tabs" role="tablist" aria-label="Question sets">
+              {(viewingQuestionsExam.sets || []).map((setObj, idx) => {
+                const isActive = activeSetIndex === idx;
+                return (
+                  <button
+                    key={setObj.set_label || idx}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`institution-preview-tab${isActive ? ' is-active' : ''}`}
+                    onClick={() => setActiveSetIndex(idx)}
+                  >
+                    Set {setObj.set_label} ({setObj.question_count} Qs)
+                  </button>
+                );
+              })}
             </div>
 
             {/* Questions Content */}
-            <div style={{ padding: '24px', overflowY: 'auto', flex: 1 }}>
+            <div className="institution-preview-body">
               {viewingQuestionsExam.sets && viewingQuestionsExam.sets[activeSetIndex] ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                <div className="institution-preview-questions">
                   {viewingQuestionsExam.sets[activeSetIndex].questions.map((q, qIdx) => (
                     <div
                       key={q.id || qIdx}
-                      style={{
-                        background: 'var(--s2)',
-                        border: '1px solid var(--border)',
-                        borderRadius: '12px',
-                        padding: '16px'
-                      }}
+                      className="institution-preview-question-card"
                     >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
-                        <span style={{ fontWeight: 700, fontSize: '0.9rem', color: 'var(--color-primary)' }}>
+                      <div className="institution-preview-question-top">
+                        <span className="institution-preview-question-num">
                           Question #{qIdx + 1}
                         </span>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--muted)', background: 'var(--s3)', padding: '2px 8px', borderRadius: '4px' }}>
+                        <span className="institution-preview-question-topic">
                           {q.topic}
                         </span>
                       </div>
-                      <p style={{ fontSize: '0.92rem', color: 'var(--text)', marginBottom: '12px', lineHeight: '1.5', fontWeight: 500 }}>
+                      <p className="institution-preview-question-text">
                         {q.question_text}
                       </p>
 
                       {/* Options */}
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '8px' }}>
+                      <div className="institution-preview-options">
                         {(q.options || []).map((opt, oIdx) => {
                           const corr = String(q.correct_option ?? '').trim();
                           const isCorrect = corr === String(oIdx) || (corr.toUpperCase() === String.fromCharCode(65 + oIdx));
                           return (
                             <div
                               key={oIdx}
-                              style={{
-                                padding: '8px 12px',
-                                borderRadius: '8px',
-                                border: isCorrect ? '1.5px solid var(--green-l)' : '1px solid var(--border)',
-                                background: isCorrect ? 'rgba(5,150,105,0.08)' : 'var(--s1)',
-                                fontSize: '0.85rem',
-                                color: isCorrect ? 'var(--green-l)' : 'var(--text)',
-                                fontWeight: isCorrect ? 600 : 400
-                              }}
+                              className={`institution-preview-option${isCorrect ? ' is-correct' : ''}`}
                             >
                               <strong style={{ marginRight: '6px' }}>{String.fromCharCode(65 + oIdx)}.</strong> {opt} {isCorrect && ' (Correct)'}
                             </div>
@@ -879,18 +832,19 @@ const InstitutionExams = () => {
                   ))}
                 </div>
               ) : (
-                <div style={{ textAlign: 'center', padding: '40px', color: 'var(--muted)' }}>No questions found for this set.</div>
+                <div className="institution-preview-empty">No questions found for this set.</div>
               )}
             </div>
 
             {/* Modal Footer */}
-            <div style={{ padding: '16px 24px', borderTop: '1px solid var(--border)', background: 'var(--s2)', display: 'flex', justifyContent: 'flex-end' }}>
-              <button className="btn-primary" onClick={() => setViewingQuestionsExam(null)}>
+            <div className="institution-preview-footer">
+              <button type="button" className="btn-primary" onClick={() => setViewingQuestionsExam(null)}>
                 Close Preview
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

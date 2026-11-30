@@ -115,7 +115,7 @@ const InvitationAccept = () => {
                 <span style={styles.detailLabel}>What You'll Get</span>
                 <ul style={styles.benefitsList}>
                   <li>Access to your institution's curated exams</li>
-                  <li>Personalized analytics and batch rankings</li>
+                  <li>Personalized analytics and institution rankings</li>
                   <li>Full access to your institution's prep portal</li>
                 </ul>
               </div>

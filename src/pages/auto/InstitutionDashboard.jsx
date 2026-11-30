@@ -185,13 +185,13 @@ const InstitutionDashboard = () => {
             <div style={{ background: 'var(--color-background)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><StudentsIcon size={28} /></div>
-                <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>1. Create Batches & Invite Students</h3>
+                <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>1. Invite & Onboard Students</h3>
                 <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
-                  Create class sections (e.g. <em>PUC-II Section A</em>) and generate a single invitation link to share with your students.
+                  Generate single-use invitation links and codes to share with your students.
                 </p>
               </div>
               <Link to="/institution/students" className="btn-primary" style={{ marginTop: '16px', textAlign: 'center', justifyContent: 'center' }}>
-                Manage Students & Batches →
+                Manage Students →
               </Link>
             </div>
 
@@ -200,7 +200,7 @@ const InstitutionDashboard = () => {
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><ExamIcon size={28} /></div>
                 <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>2. Build & Assign Weekly Tests</h3>
                 <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
-                  Pick a subject (Mathematics, Biology, Physics, Chemistry), choose questions count, set a 60-min timer, and assign to your batch.
+                  Pick a subject (Mathematics, Biology, Physics, Chemistry), choose questions count, set a 60-min timer, and schedule tests for your students.
                 </p>
               </div>
               <Link to="/institution/exams" className="btn-primary" style={{ marginTop: '16px', textAlign: 'center', textDecoration: 'none' }}>
@@ -211,13 +211,13 @@ const InstitutionDashboard = () => {
             <div style={{ background: 'var(--color-background)', border: '1px solid var(--color-border)', borderRadius: '10px', padding: '20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
                 <div style={{ color: 'var(--color-primary)', marginBottom: '8px' }}><ChartIcon size={28} /></div>
-                <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>3. View Batch Rank Lists</h3>
+                <h3 style={{ fontSize: '1.05rem', margin: '0 0 6px', color: 'var(--color-navy)', fontWeight: 600 }}>3. View Student Rank Lists</h3>
                 <p style={{ fontSize: '0.85rem', color: '#52525B', margin: 0, lineHeight: 1.5 }}>
                   Instantly track student submissions, view leaderboard rankings by score, and analyze class average performance.
                 </p>
               </div>
               <Link to="/institution/analytics" className="btn-primary" style={{ marginTop: '16px', textAlign: 'center', textDecoration: 'none', justifyContent: 'center' }}>
-                View Batch Analytics →
+                View Analytics →
               </Link>
             </div>
           </div>

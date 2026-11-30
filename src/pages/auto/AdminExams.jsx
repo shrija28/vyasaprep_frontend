@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { deleteStoredExam } from '../../utils/examStore';
 import { getAdminCache, setAdminCache, clearAdminCache } from '../../utils/adminCache';
-import { Select } from '../../components';
+import { CustomDropdown } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 
 const AdminExams = () => {
@@ -276,22 +276,23 @@ const AdminExams = () => {
           </div>
           <div className="section-body">
             <div style={{ display: "flex", gap: "16px", alignItems: "flex-end", flexWrap: "wrap" }}>
-              <div className="input-group" style={{ minWidth: '300px' }}>
-                <label className="input-label" htmlFor="subjectSelect">Subject</label>
-                <Select
-                  id="subjectSelect" 
-                  className="text-input" 
-                  style={{ minWidth: "300px", padding: "10px 14px" }}
+              <div className="input-group" style={{ minWidth: 'min(300px, 100%)', maxWidth: '100%' }}>
+                <CustomDropdown
+                  id="subjectSelect"
+                  label="Subject"
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={setSubject}
                   disabled={loading}
-                >
-                  <option value="">All Subjects</option>
-                  <option value="Biology">Biology</option>
-                  <option value="Physics">Physics</option>
-                  <option value="Chemistry">Chemistry</option>
-                  <option value="Mathematics">Mathematics</option>
-                </Select>
+                  width="300px"
+                  options={[
+                    { value: '', label: 'All Subjects' },
+                    'Biology',
+                    'Physics',
+                    'Chemistry',
+                    'Mathematics',
+                  ]}
+                  placeholder="All Subjects"
+                />
               </div>
 
               <button className="btn-primary" onClick={handleCreateExam} disabled={loading} style={{ padding: "11px 24px" }}>

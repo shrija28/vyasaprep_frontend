@@ -60,9 +60,16 @@ const RegisterPage = () => {
         return;
       }
 
-      setSuccess('You have registered successfully. Redirecting to login...');
+      const assignedStudentId = data?.kcet_student_id ? String(data.kcet_student_id).trim() : '';
+      setSuccess(
+        assignedStudentId
+          ? `You have registered successfully! Your Student ID is ${assignedStudentId}. Redirecting to login...`
+          : 'You have registered successfully. Redirecting to login...'
+      );
       setTimeout(() => {
-        navigate('/login', { state: { registered: true, role: 'student' } });
+        navigate('/login', {
+          state: { registered: true, role: 'student', kcet_student_id: assignedStudentId },
+        });
       }, 1500);
     } catch {
       setError('Network error. Ensure the backend is running.');

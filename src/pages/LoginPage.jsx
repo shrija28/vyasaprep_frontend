@@ -18,7 +18,9 @@ const LoginPage = () => {
       return 'Subscription complete! Sign in to enter your dashboard.';
     }
     if (location.state?.registered) {
-      return 'Account created! Please sign in to continue.';
+      return location.state?.kcet_student_id
+        ? `Account created! Your Student ID is ${location.state.kcet_student_id}. Please sign in to continue.`
+        : 'Account created! Please sign in to continue.';
     }
     return '';
   });

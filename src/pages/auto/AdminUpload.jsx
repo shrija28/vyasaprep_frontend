@@ -1,6 +1,6 @@
-﻿import React, { useState, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Select } from '../../components';
+import { CustomDropdown, Select } from '../../components';
 import AdminPageHeader from '../../components/AdminPageHeader';
 import { TrashIcon } from '../../components/icons';
 import { clearAdminCache } from '../../utils/adminCache';
@@ -202,15 +202,16 @@ const AdminUpload = () => {
           </div>
           <div className="section-body">
 
-            <div style={{ "marginBottom": "16px" }}>
-              <label htmlFor="subjectSelect" style={{ "display": "block", "marginBottom": "6px", "fontSize": "0.85rem", "color": "var(--muted2)" }}>Subject <span style={{ "color": "var(--red)" }}>*</span></label>
-              <Select id="subjectSelect" className="text-input" required value={subject} onChange={(e) => setSubject(e.target.value)}>
-                <option value="" disabled>Select a subject</option>
-                <option value="Biology">Biology</option>
-                <option value="Physics">Physics</option>
-                <option value="Chemistry">Chemistry</option>
-                <option value="Mathematics">Mathematics</option>
-              </Select>
+            <div style={{ marginBottom: '16px' }}>
+              <CustomDropdown
+                id="subjectSelect"
+                label="Subject"
+                required
+                value={subject}
+                onChange={setSubject}
+                options={['Biology', 'Physics', 'Chemistry', 'Mathematics']}
+                placeholder="Select a subject"
+              />
             </div>
 
             <div style={{ "marginBottom": "16px" }}>

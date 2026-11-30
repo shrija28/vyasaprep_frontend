@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Select } from '../../components';
+import { CustomDropdown, Select } from '../../components';
 import { BiologyIcon, ChemistryIcon, DocumentIcon, FolderIcon, MathematicsIcon, PhysicsIcon } from '../../components/icons';
 
 const SUBJECTS = ['Biology', 'Physics', 'Chemistry', 'Mathematics'];
@@ -236,25 +236,18 @@ const InstitutionUpload = () => {
           <div className="section-body">
             {/* Subject Dropdown */}
             <div className="input-group" style={{ marginBottom: '16px' }}>
-              <label className="input-label" htmlFor="subjectSelect">
-                Subject <span style={{ color: 'var(--red)' }}>*</span>
-              </label>
-              <Select
+              <CustomDropdown
                 id="subjectSelect"
-                className="text-input"
-                style={{ minWidth: '220px' }}
+                label="Subject"
+                required
                 value={subject}
-                onChange={(e) => {
-                  setSubject(e.target.value);
+                onChange={(nextSubject) => {
+                  setSubject(nextSubject);
                   setErrorMessage('');
                 }}
-              >
-                <option value="" disabled>Select a subject…</option>
-                <option value="Biology">Biology</option>
-                <option value="Physics">Physics</option>
-                <option value="Chemistry">Chemistry</option>
-                <option value="Mathematics">Mathematics</option>
-              </Select>
+                options={SUBJECTS}
+                placeholder="Select a subject…"
+              />
             </div>
 
             {/* Document Type Dropdown */}

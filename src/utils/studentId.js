@@ -14,10 +14,35 @@ export const getInstitutionInitials = (institutionName) => {
   return cleaned.slice(0, 3).toUpperCase();
 };
 
-export const generateStudentId = (student, index) => {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const readPersistedStudentId = (student) => {
+  if (!student || typeof student !== 'object') return '';
+  const candidates = [
+    student.kcet_student_id,
+    student.studentId,
+    student.student_id,
+    student.sub && !String(student.sub).includes('@') ? student.sub : '',
+  ];
+  for (const candidate of candidates) {
+    if (candidate === null || candidate === undefined) continue;
+    const str = String(candidate).trim();
+    if (!str || UUID_RE.test(str)) continue;
+    return str;
+  }
+  return '';
+};
+
+export const generateStudentId = (student) => {
   if (!student) {
-    const numStr = typeof index === 'number' ? String(index + 1).padStart(3, '0') : '001';
-    return `SMVITM-${numStr}`;
+    return '—';
+  }
+
+  // Always return the persisted database Student ID verbatim when present.
+  // Never override or renumber based on array index.
+  const existingId = readPersistedStudentId(student);
+  if (existingId) {
+    return existingId;
   }
 
   const isInstitutional =
@@ -30,34 +55,8 @@ export const generateStudentId = (student, index) => {
   const instName = student.institution_name || student.institution_code || student.join_code || 'SMVITM';
   const initials = isInstitutional ? getInstitutionInitials(instName) : 'VP';
 
-  // If explicit numeric index passed (e.g. mapping over array in list views)
-  if (typeof index === 'number' && !isNaN(index) && index >= 0) {
-    const numStr = String(index + 1).padStart(3, '0');
-    return `${initials}-${numStr}`;
-  }
-
-  // Check existing student ID fields
-  const existingId = student.kcet_student_id || student.studentId || (student.sub && !student.sub.includes('@') ? student.sub : '');
-  if (existingId && String(existingId).trim()) {
-    const str = String(existingId).trim();
-    // If it has format like "SMVITM-101" or "SMVITM-1", normalize digits starting from 001
-    const parts = str.split('-');
-    if (parts.length === 2 && /^\d+$/.test(parts[1])) {
-      const num = parseInt(parts[1], 10);
-      const normVal = (num >= 101 && num < 1000) ? (num - 100) : num;
-      const numStr = String(normVal).padStart(3, '0');
-      return `${parts[0]}-${numStr}`;
-    }
-    if (/^\d+$/.test(str)) {
-      const num = parseInt(str, 10);
-      const normVal = (num >= 101 && num < 1000) ? (num - 100) : num;
-      return `${initials}-${String(normVal).padStart(3, '0')}`;
-    }
-    return str;
-  }
-
-  // Extract digits from raw user_id / entry_number / id
-  let rawId = student.student_id || student.entry_number || student.user_id || student.id || 1;
+  // Fallback only when no persistent student ID is present on the record
+  const rawId = student.entry_number || student.user_id || student.id || 1;
   let numVal = 1;
 
   if (typeof rawId === 'number' && !isNaN(rawId)) {
@@ -67,11 +66,6 @@ export const generateStudentId = (student, index) => {
     if (digits && digits.length > 0) {
       numVal = parseInt(digits[digits.length - 1], 10);
     }
-  }
-
-  // Normalize legacy DB offsets e.g. 101 -> 1 ("001"), 102 -> 2 ("002")
-  if (numVal >= 101 && numVal < 1000) {
-    numVal = numVal - 100;
   }
 
   if (isNaN(numVal) || numVal <= 0) numVal = 1;
